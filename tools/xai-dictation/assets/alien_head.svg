@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Alien head">
+  <defs>
+    <linearGradient id="silver" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e8e8e8"/>
+      <stop offset="45%" stop-color="#c0c0c0"/>
+      <stop offset="100%" stop-color="#888888"/>
+    </linearGradient>
+    <linearGradient id="eyeGlow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#b8d4ff"/>
+    </linearGradient>
+  </defs>
+  <!-- Antennae -->
+  <line x1="22" y1="14" x2="18" y2="4" stroke="#aaaaaa" stroke-width="2" stroke-linecap="round"/>
+  <line x1="42" y1="14" x2="46" y2="4" stroke="#aaaaaa" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="18" cy="4" r="2.5" fill="#c0c0c0"/>
+  <circle cx="46" cy="4" r="2.5" fill="#c0c0c0"/>
+  <!-- Head -->
+  <ellipse cx="32" cy="34" rx="22" ry="24" fill="url(#silver)" stroke="#666" stroke-width="1"/>
+  <!-- Eyes -->
+  <ellipse cx="24" cy="32" rx="7" ry="9" fill="#1a1a2e"/>
+  <ellipse cx="40" cy="32" rx="7" ry="9" fill="#1a1a2e"/>
+  <ellipse cx="24" cy="31" rx="4" ry="5" fill="url(#eyeGlow)" opacity="0.9"/>
+  <ellipse cx="40" cy="31" rx="4" ry="5" fill="url(#eyeGlow)" opacity="0.9"/>
+  <!-- Mouth -->
+  <path d="M 26 46 Q 32 50 38 46" fill="none" stroke="#555" stroke-width="1.5" stroke-linecap="round"/>
+</svg>
