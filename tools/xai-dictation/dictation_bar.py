@@ -731,6 +731,19 @@ class DictationApp:
             daemon=True,
         ).start()
 
+    def _append_finish_space(self) -> None:
+        """One trailing space after a finished take so the next dictation doesn't bunch."""
+        if not is_windows():
+            return
+        target = self._target if self._target.root else self._tracker.last_target
+        if not (target.root or target.focus):
+            return
+        try:
+            if append_text(target, " "):
+                log.info("Appended trailing space after finished take")
+        except Exception:
+            log.exception("trailing space append failed")
+
     def _cleanup_after_live_only(self, wav_path: Path | None, session) -> None:  # noqa: ANN001
         """Close stream + delete wav; never re-transcribe or re-type."""
         try:
@@ -751,6 +764,7 @@ class DictationApp:
         finally:
 
             def done() -> None:
+                self._append_finish_space()
                 self._finishing = False
                 self._stream_session = None
                 self._typed_session = ""
@@ -877,6 +891,8 @@ class DictationApp:
                     injected = append_text(target, delta)
                     if injected:
                         self._typed_session += delta
+                if injected:
+                    self._append_finish_space()
             self._typed_session = ""
             self._utterance_typed = ""
             self._utterance_finalized = False
@@ -886,7 +902,9 @@ class DictationApp:
                 else:
                     self._show_status("Done — inserted", seconds=2.0, below_gap=72)
             else:
-                copy_to_clipboard_only(paste_text or typed)
+                # Clipboard path: leave one trailing space for the next paste too.
+                clip = (paste_text or typed or "").rstrip() + " "
+                copy_to_clipboard_only(clip)
                 self._show_status(
                     f"Copied — press Ctrl+V:{(paste_text or typed)[:60]}",
                     seconds=5.0,
