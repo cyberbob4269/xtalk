@@ -167,14 +167,14 @@ class DictationApp:
         self.root.update_idletasks()
         sw = self.root.winfo_screenwidth()
         self.root.geometry(f"{BAR_WIDTH}x{BAR_HEIGHT}+{(sw - BAR_WIDTH) // 2}+80")
-        self.root.protocol("WM_DELETE_WINDOW", self._hide_to_tray)
+        self.root.protocol("WM_DELETE_WINDOW", self._on_close_click)
 
         self._ui = AlienButtonCanvas(
             self.root,
             on_click=self._toggle_recording,
             on_drag_start=self._on_drag_start,
             on_settings=self._on_settings,
-            on_close=self._hide_to_tray,
+            on_close=self._on_close_click,
         )
         self._ui.set_state("idle")
 
@@ -384,6 +384,7 @@ class DictationApp:
         )
         menu.add_separator()
         menu.add_command(label="Open log", command=self._open_log)
+        menu.add_command(label="Hide to tray", command=self._hide_to_tray)
         menu.add_command(
             label="Show tip",
             command=lambda: self._show_status(
@@ -922,17 +923,38 @@ class DictationApp:
             except Exception:
                 pass
 
+    def _on_close_click(self) -> None:
+        """X button used to hide the bar — that looked like a crash. Keep it visible."""
+        log.info("Close clicked — keeping bar visible (use gear → Hide to tray / Quit)")
+        self._show_from_tray()
+        self._show_status(
+            "Still here — gear → Hide to tray, or Quit to exit",
+            seconds=4.0,
+            below_gap=72,
+        )
+
     def _hide_to_tray(self) -> None:
+        log.info("Hiding to tray (gear/menu)")
         self.root.withdraw()
         self._visible = False
+        self._tray_notify("xTalk hidden — tray icon → Show")
 
     def _show_from_tray(self) -> None:
-        self.root.deiconify()
-        self.root.lift()
-        self.root.attributes("-topmost", True)
+        log.info("Showing bar from tray/close")
+        try:
+            self.root.deiconify()
+            self.root.lift()
+            self.root.attributes("-topmost", True)
+            # Re-centre near top so it is easy to find after a vanish scare.
+            self.root.update_idletasks()
+            sw = self.root.winfo_screenwidth()
+            self.root.geometry(f"{BAR_WIDTH}x{BAR_HEIGHT}+{(sw - BAR_WIDTH) // 2}+80")
+        except Exception:
+            log.exception("show_from_tray failed")
         self._visible = True
 
     def _quit(self) -> None:
+        log.info("Quit requested")
         self._tracker.stop()
         if self._tray is not None:
             try:
