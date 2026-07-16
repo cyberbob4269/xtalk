@@ -2,7 +2,7 @@
 
 Windows dictation bar powered by **xAI speech-to-text** (BYOK). Live typing into the focused caret; Scottish accent profile; one-time Stripe purchase (Netwrx Solutions Limited).
 
-**Version:** 1.0.2 (candidate final, 2026-07-15)
+**Version:** 1.0.3 (2026-07-16 test / ship candidate)
 
 ## Canonical buyer download (do not change — Stripe / thanks pages)
 

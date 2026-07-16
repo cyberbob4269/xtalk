@@ -5,27 +5,22 @@ https://github.com/cyberbob4269/vera-home-local/releases/download/xtalk-setup-v1
 
 Tag stays `xtalk-setup-v1`; replace the `xTalk-Setup.exe` asset in place so Payment Links keep working.
 
-## 1.0.2 — 2026-07-15 (candidate final)
+Source backup: https://github.com/cyberbob4269/xtalk
 
-Much better live dictation path. Treat as ship candidate pending Stripe payment-side double-check.
+## 1.0.3 — 2026-07-16 (test / ship candidate)
 
-- Live xAI streaming STT types into the focused caret box as you speak
-- **Finish skips second convert** when live text is already in the box (no more “Transcribing with xAI…” re-pass)
-- Stream abandoned quickly after live-only finish (no wasted file STT)
-- Scottish accent mode, hold-back live commits, append-only typing
-- Single-instance mutex; Startup should prefer installed `xtalk.exe`
+- **Gear → Live typing into box** — OFF = classic paste-at-end (default); ON = type only xAI locked finals (no interim random words; no end paste if already typed)
+- One **trailing space** after each finished take (next dictation won’t bunch)
+- **X button keeps the bar visible** (no accidental vanish); Hide via gear → Hide to tray; Quit via gear
+- Restart helper: `tools/xai-dictation/restart_xtalk.ps1`
+
+## 1.0.2 — 2026-07-15
+
+- Live typing + finish skips second STT when already typed
+- Scottish accent mode, append-only, single-instance
 
 ## 1.0.1 — 2026-07-14
 
-- Live typing into focused box (append-only)
-- Finish does not paste again if live already typed
-- Fixes repeated text from STT rewrites
-- Single-instance guard
+- Live typing into focused box; finish does not re-paste; single-instance
 
 Unsigned builds — SmartScreen: More info → Run anyway until OV signing.
-
-## Live typing toggle (gear)
-
-- **OFF (default)** — classic first version: record → xAI file STT → paste once at end. No mid-stream typing.
-- **ON** — live into the box, but only after xAI **locked** finals (is_final / speech_final). Interim guesses are ignored (xAI guidance: interim text may change). No duplicate paste at end when live already typed.
-

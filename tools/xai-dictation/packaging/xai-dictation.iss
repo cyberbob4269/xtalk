@@ -8,7 +8,7 @@
 ; See docs/xai-dictation/SMARTSCREEN.md
 
 #define MyAppName "xTalk"
-#define MyAppVersion "1.0.2"
+#define MyAppVersion "1.0.3"
 #define MyAppPublisher "Netwrx Solutions Limited"
 #define MyAppExeName "xtalk.exe"
 #define MyAppId "Netwrx.xTalk"
@@ -18,7 +18,7 @@ AppId={#MyAppId}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-AppVerName=xTalk 1.0.2 — Talk to Your Computer
+AppVerName=xTalk 1.0.3 — Talk to Your Computer
 DefaultDirName={localappdata}\xTalk
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
