@@ -23,3 +23,9 @@ Much better live dictation path. Treat as ship candidate pending Stripe payment-
 - Single-instance guard
 
 Unsigned builds — SmartScreen: More info → Run anyway until OV signing.
+
+## Live typing toggle (gear)
+
+- **OFF (default)** — classic first version: record → xAI file STT → paste once at end. No mid-stream typing.
+- **ON** — live into the box, but only after xAI **locked** finals (is_final / speech_final). Interim guesses are ignored (xAI guidance: interim text may change). No duplicate paste at end when live already typed.
+

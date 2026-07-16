@@ -47,6 +47,9 @@ def load_prefs() -> dict:
             "timeout_sec": 50,
             "accent_profile": "scottish",
             "live_commit_ms": 600,
+            # False = classic: record → STT → paste once at end (no live typing).
+            # True = live: type only locked xAI finals (is_final / speech_final).
+            "live_typing": False,
         }
     try:
         data = json.loads(path.read_text(encoding="utf-8"))

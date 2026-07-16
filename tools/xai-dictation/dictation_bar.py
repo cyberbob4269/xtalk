@@ -156,6 +156,8 @@ class DictationApp:
         prefs = load_prefs()
         self._accent_profile = normalize_profile(str(prefs.get("accent_profile") or "scottish"))
         self._live_commit_ms = int(prefs.get("live_commit_ms") or live_commit_ms(self._accent_profile))
+        # Default OFF (classic paste-at-end) — matches first-version reliability.
+        self._live_typing = bool(prefs.get("live_typing", False))
 
         self.root = tk.Tk()
         self.root.title("xTalk")
@@ -231,13 +233,17 @@ class DictationApp:
         def apply() -> None:
             if not core or self._finishing:
                 return
+            # Classic mode: never type mid-stream (paste once at finish).
+            if not self._live_typing:
+                return
+            # xAI guidance: interim (is_final=false) may change — do not type yet.
+            # Only commit chunk/utterance finals (locked) so we don't invent random words.
+            if not locked:
+                return
             self._live_append_pending = core
             self._live_pending_core = core
-            self._live_pending_locked = bool(locked)
-            if locked:
-                self._flush_live_pending(force=True)
-            else:
-                self._schedule_live_stable_commit()
+            self._live_pending_locked = True
+            self._flush_live_pending(force=True)
 
         try:
             self.root.after(0, apply)
@@ -366,6 +372,11 @@ class DictationApp:
             label=("✓ Start with Windows" if start_on else "Start with Windows"),
             command=self._toggle_startup,
         )
+        live_on = bool(self._live_typing)
+        menu.add_command(
+            label=("✓ Live typing into box" if live_on else "Live typing into box"),
+            command=self._toggle_live_typing,
+        )
         scottish_on = normalize_profile(self._accent_profile) == "scottish"
         menu.add_command(
             label=("✓ Scottish accent mode" if scottish_on else "Scottish accent mode"),
@@ -376,7 +387,11 @@ class DictationApp:
         menu.add_command(
             label="Show tip",
             command=lambda: self._show_status(
-                f"Click mic to dictate ({profile_label(self._accent_profile)}; a bit slower for accuracy)"
+                (
+                    f"Live ON — types locked xAI finals only ({profile_label(self._accent_profile)})"
+                    if self._live_typing
+                    else f"Live OFF — classic paste at end ({profile_label(self._accent_profile)})"
+                )
             ),
         )
         menu.add_separator()
@@ -385,6 +400,23 @@ class DictationApp:
             menu.tk_popup(self.root.winfo_rootx() + 12, self.root.winfo_rooty() + BAR_HEIGHT)
         finally:
             menu.grab_release()
+
+    def _toggle_live_typing(self) -> None:
+        prefs = load_prefs()
+        nxt = not bool(self._live_typing)
+        prefs["live_typing"] = nxt
+        save_prefs(prefs)
+        self._live_typing = nxt
+        if nxt:
+            self._show_status(
+                "Live typing ON — waits for correct xAI text (finals), no end paste if already typed",
+                seconds=4.0,
+            )
+        else:
+            self._show_status(
+                "Live typing OFF — classic mode: speak, then paste once at the end",
+                seconds=4.0,
+            )
 
     def _toggle_scottish_mode(self) -> None:
         prefs = load_prefs()
@@ -527,40 +559,56 @@ class DictationApp:
         self._ignore_clicks_until = time.monotonic() + 0.55
         self._stream_session = None
         log.info(
-            "Recording start. target root=%s focus=%s accent=%s commit_ms=%s",
+            "Recording start. target root=%s focus=%s accent=%s live_typing=%s",
             self._target.root,
             self._target.focus,
             self._accent_profile,
-            self._live_commit_ms,
+            self._live_typing,
         )
 
-        # Open live STT stream before mic so early audio is not dropped.
-        try:
-            pid = get_active_provider_id()
-            provider = get_provider(pid)
-            if not provider.enabled or provider.id != "xai":
-                raise RuntimeError(f"{provider.label} is not available yet.")
-            api_key = resolve_api_key_for_provider(pid, env_var=provider.env_var)
-            if not api_key:
-                raise RuntimeError("No API key configured. Open gear → Change API key…")
-            StreamingSTTSession = _import_stream_stt()
-            profile = self._accent_profile
-            session = StreamingSTTSession(
-                api_key,
-                on_partial=self._on_stream_partial,
-                language="en",
-                endpointing_ms=endpointing_ms(profile),
-                keyterms=keyterms_for_profile(profile),
-                smart_turn=smart_turn_threshold(profile),
-                smart_turn_timeout_ms=SMART_TURN_TIMEOUT_MS if smart_turn_threshold(profile) else None,
-            )
-            session.start()
-            self._stream_session = session
-            log.info("Streaming STT ready profile=%s", profile)
-        except Exception as exc:
-            log.exception("Streaming STT unavailable — will fall back to file STT after stop")
-            self._stream_session = None
-            self._show_status(f"Live preview off ({exc}); still recording…", seconds=2.5)
+        # Live ON: open streaming STT (type only locked finals).
+        # Live OFF (classic): record WAV only → file STT → paste once at end.
+        if self._live_typing:
+            try:
+                pid = get_active_provider_id()
+                provider = get_provider(pid)
+                if not provider.enabled or provider.id != "xai":
+                    raise RuntimeError(f"{provider.label} is not available yet.")
+                api_key = resolve_api_key_for_provider(pid, env_var=provider.env_var)
+                if not api_key:
+                    raise RuntimeError("No API key configured. Open gear → Change API key…")
+                StreamingSTTSession = _import_stream_stt()
+                profile = self._accent_profile
+                session = StreamingSTTSession(
+                    api_key,
+                    on_partial=self._on_stream_partial,
+                    language="en",
+                    endpointing_ms=endpointing_ms(profile),
+                    keyterms=keyterms_for_profile(profile),
+                    smart_turn=smart_turn_threshold(profile),
+                    smart_turn_timeout_ms=SMART_TURN_TIMEOUT_MS if smart_turn_threshold(profile) else None,
+                )
+                session.start()
+                self._stream_session = session
+                log.info("Streaming STT ready profile=%s (finals-only live type)", profile)
+            except Exception as exc:
+                log.exception("Streaming STT unavailable — will fall back to file STT after stop")
+                self._stream_session = None
+                self._show_status(f"Live stream off ({exc}); will paste at end…", seconds=2.5)
+        else:
+            # Still require a key so finish can file-STT.
+            try:
+                pid = get_active_provider_id()
+                provider = get_provider(pid)
+                if not provider.enabled or provider.id != "xai":
+                    raise RuntimeError(f"{provider.label} is not available yet.")
+                api_key = resolve_api_key_for_provider(pid, env_var=provider.env_var)
+                if not api_key:
+                    raise RuntimeError("No API key configured. Open gear → Change API key…")
+            except Exception as exc:
+                self._show_status(f"STT not ready: {exc}", error=True)
+                self._ui.set_state("error")
+                return
 
         try:
             self._recorder.start()
@@ -575,11 +623,18 @@ class DictationApp:
         self._ui.set_preview("")
         bleep_target_changed()  # start cue
         label = profile_label(self._accent_profile)
-        self._show_status(
-            f"Listening ({label})… speak clearly, then click the text box when done",
-            seconds=3.0,
-            below_gap=120,
-        )
+        if self._live_typing:
+            self._show_status(
+                f"Live ON ({label}) — waits for locked xAI text, then click the box when done",
+                seconds=3.5,
+                below_gap=120,
+            )
+        else:
+            self._show_status(
+                f"Classic ({label}) — speak, then click the box; text pastes once at the end",
+                seconds=3.5,
+                below_gap=120,
+            )
         self._schedule_countdown()
 
     def _schedule_countdown(self) -> None:
@@ -621,24 +676,26 @@ class DictationApp:
         if self._live_append_job:
             self.root.after_cancel(self._live_append_job)
             self._live_append_job = None
-        # Commit any held-back words before we stop the stream.
-        try:
-            self._flush_live_pending(force=True)
-        except Exception:
-            log.exception("flush live pending failed")
+        # Commit any held-back words before we stop the stream (live mode only).
+        if self._live_typing:
+            try:
+                self._flush_live_pending(force=True)
+            except Exception:
+                log.exception("flush live pending failed")
 
         session = self._stream_session
         wav_path = self._recorder.stop()
         peak = self._recorder.last_peak
         dur = self._recorder.last_duration
-        typed_live = (self._typed_session or "").strip()
+        typed_live = (self._typed_session or "").strip() if self._live_typing else ""
         log.info(
-            "Recording stop. duration=%.2fs peak=%.4f wav=%s stream=%s typed_live=%d",
+            "Recording stop. duration=%.2fs peak=%.4f wav=%s stream=%s typed_live=%d live_typing=%s",
             dur,
             peak,
             wav_path,
             bool(session),
             len(typed_live),
+            self._live_typing,
         )
         bleep_done()  # stop cue
 
@@ -653,8 +710,8 @@ class DictationApp:
             self.root.after(1500, lambda: self._ui.set_state("idle"))
             return
 
-        # Live xAI stream already typed into the box — do NOT run a second STT pass.
-        if len(typed_live) >= 8:
+        # Live ON + already typed locked finals — do NOT run a second STT / paste.
+        if self._live_typing and len(typed_live) >= 8:
             self._stream_session = None
             self._show_status("Done", seconds=2.0, below_gap=72)
             self._ui.set_state("idle")
