@@ -13,7 +13,7 @@ Use when repeating paid delivery for xTalk / Talk to Your Computer.
 | `scripts/social/stripe_fulfill_xtalk.py` | Status, fulfill session, `--configure-links` |
 | `scripts/social/xtalk_fulfillment_stack.ps1` | Server + cloudflared + `stripe listen --live` |
 | Cloudflare quick tunnel | Ephemeral `XTALK_PUBLIC_BASE_URL` |
-| GitHub Release `xtalk-setup-v1` | Durable `XTALK_STATIC_DOWNLOAD_URL` |
+| GitHub Release `v1.0.3` | Durable `XTALK_STATIC_DOWNLOAD_URL` |
 | `src/xtalk_stripe.py` | Tokens, sales log, stream + Range downloads, refunds via API |
 
 ## Happy path (repeat)

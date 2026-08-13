@@ -1,9 +1,9 @@
 # xTalk release notes
 
 **Canonical download (do not change — Stripe / thanks pages point here):**  
-https://github.com/cyberbob4269/vera-home-local/releases/download/xtalk-setup-v1/xTalk-Setup.exe
+https://github.com/cyberbob4269/xtalk/releases/download/v1.0.3/xTalk-Setup.exe
 
-Tag stays `xtalk-setup-v1`; replace the `xTalk-Setup.exe` asset in place so Payment Links keep working.
+Public release tag is `v1.0.3` on `cyberbob4269/xtalk`. Point Stripe / thanks pages at that `xTalk-Setup.exe` asset.
 
 Source backup: https://github.com/cyberbob4269/xtalk
 
@@ -17,7 +17,7 @@ User confirmed working (2026-07-16). Saved for restart.
 - Restart helper: `tools/xai-dictation/restart_xtalk.ps1`
 - Install: `%LOCALAPPDATA%\xTalk\xtalk.exe`
 - Source: https://github.com/cyberbob4269/xtalk
-- Buyer download (Stripe-safe, do not change URL): https://github.com/cyberbob4269/vera-home-local/releases/download/xtalk-setup-v1/xTalk-Setup.exe
+- Buyer download (Stripe-safe, do not change URL): https://github.com/cyberbob4269/xtalk/releases/download/v1.0.3/xTalk-Setup.exe
 
 ## 1.0.2 — 2026-07-15
 

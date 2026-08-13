@@ -6,9 +6,9 @@ Windows dictation bar powered by **xAI speech-to-text** (BYOK). Live typing into
 
 ## Canonical buyer download (do not change — Stripe / thanks pages)
 
-https://github.com/cyberbob4269/vera-home-local/releases/download/xtalk-setup-v1/xTalk-Setup.exe
+https://github.com/cyberbob4269/xtalk/releases/download/v1.0.3/xTalk-Setup.exe
 
-This repo is the **product source backup**. Until Payment Links are intentionally retargeted, keep shipping the installer asset at the URL above (same tag/name).
+This repo is the **product source**. The public installer is the GitHub Release asset at the URL above (tag `v1.0.3`).
 
 ## Layout
 
