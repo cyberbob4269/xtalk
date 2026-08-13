@@ -24,7 +24,7 @@ Dashboard → [API keys](https://dashboard.stripe.com/apikeys) → create a **re
 - Webhooks: optional (CLI uses listen secret)
 
 ```powershell
-cd C:\Users\Vera-at-home\projects\vera-home
+# From repo root (Windows)
 .\.venv\Scripts\python.exe scripts\social\sync_stripe_env.py --set STRIPE_SECRET_KEY=rk_live_YOUR_KEY
 ```
 
@@ -57,11 +57,11 @@ Tunnel or host Vera/webhook server with HTTPS, then:
 
 Buyers redirect to `/ui/xtalk/thanks.html?session_id={CHECKOUT_SESSION_ID}` and get a download button.
 
-**B — Static installer URL**  
-Host `xTalk-Setup.exe` on R2/S3/GitHub Release and set:
+**B — Static installer URL (recommended — production default)**  
+Point buyers at the GitHub Release asset:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts\social\sync_stripe_env.py --set XTALK_STATIC_DOWNLOAD_URL=https://cdn.example/xTalk-Setup.exe
+.\.venv\Scripts\python.exe scripts\social\sync_stripe_env.py --set XTALK_STATIC_DOWNLOAD_URL=https://github.com/cyberbob4269/xtalk/releases/download/v1.0.3/xTalk-Setup.exe
 ```
 
 Webhook still logs the sale; email (if configured) sends that URL.
@@ -104,7 +104,7 @@ Do a real £9.99 test-buy on the launch link while `stripe listen` is running. C
 |-------|-----|
 | £14.99 | https://buy.stripe.com/8x26oHg5U0Fn6pI8Pubo400 |
 | £9.99 launch | https://buy.stripe.com/fZu9ATcTI87PbK26Hmbo401 |
-| Internal test | Promo `XTALKTEST` on launch link (do not publish) |
+| Buyer installer | https://github.com/cyberbob4269/xtalk/releases/download/v1.0.3/xTalk-Setup.exe |
 
 ## Free acquisition (10-sale push)
 
@@ -114,11 +114,6 @@ See [FREE_ACQUISITION_STRATEGY.md](FREE_ACQUISITION_STRATEGY.md).
 
 See [SOFT_LAUNCH.md](SOFT_LAUNCH.md).
 
-## Fulfillment stack (while selling from this PC)
+## Fulfillment stack (dev / webhook testing only)
 
-```powershell
-.\scripts\social\xtalk_fulfillment_stack.ps1
-# then sync new tunnel URL + --configure-links
-```
-
-Live public base (ephemeral): set in `.env` as `XTALK_PUBLIC_BASE_URL`.
+For local webhook testing, `xtalk_fulfillment_stack.ps1` can run the server plus a Cloudflare quick tunnel. **Do not point buyer-facing Stripe success URLs at ephemeral `*.trycloudflare.com` hosts** — use `--configure-links` with `XTALK_STATIC_DOWNLOAD_URL` set to the GitHub Release installer above.

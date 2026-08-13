@@ -2,7 +2,8 @@
 
 | Item | Path / value |
 |------|----------------|
-| Setup | `C:\Users\Vera-at-home\projects\vera-home\dist\xai-dictation\xTalk-Setup.exe` |
+| Setup | `dist/xai-dictation/xTalk-Setup.exe` (build from repo root) |
+| Public installer | https://github.com/cyberbob4269/xtalk/releases/download/v1.0.3/xTalk-Setup.exe |
 | SHA256 | `5D5BCABEFB431BD47673E9F86A86ED228BA0DB89083DF2AF3ED9DACA1DE931EB` |
 | Cover | `docs/xai-dictation/listing/xtalk-gumroad-cover.png` |
 | Listing copy | `docs/xai-dictation/listing/GUMROAD_LISTING.md` |

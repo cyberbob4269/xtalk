@@ -47,8 +47,8 @@ Buyer → Payment Link → checkout.session.completed
 ```
 STRIPE_SECRET_KEY=rk_live_…   # preferred restricted key
 STRIPE_WEBHOOK_SECRET=whsec_…
-XTALK_PUBLIC_BASE_URL=https://your-tunnel.example   # required for download links in email
-XTALK_STATIC_DOWNLOAD_URL=                          # optional permanent R2/S3 URL for Setup
+XTALK_PUBLIC_BASE_URL=https://your-stable-host.example   # optional — thanks page on a stable host
+XTALK_STATIC_DOWNLOAD_URL=https://github.com/cyberbob4269/xtalk/releases/download/v1.0.3/xTalk-Setup.exe
 XTALK_FULFILL_SECRET=long-random
 RESEND_API_KEY=                     # optional auto-email
 XTALK_FROM_EMAIL=xTalk <sales@yourdomain>

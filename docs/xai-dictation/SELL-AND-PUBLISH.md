@@ -13,13 +13,14 @@ Standalone Windows dictation bar. Buyers pay for the app; they bring their own x
 | Prefs | `%LocalAppData%\xTalk\prefs.json` (no secrets) |
 | Binary | `xtalk.exe` |
 | Installer | `dist/xai-dictation/xTalk-Setup.exe` |
+| Buyer download (canonical) | https://github.com/cyberbob4269/xtalk/releases/download/v1.0.3/xTalk-Setup.exe |
 | Company / bank | Netwrx Solutions Limited → Monzo Business (payouts home, not checkout) |
 | Price v1 | £14.99 one-time (or £9.99 launch week) |
 
 ## Build the Setup.exe
 
 ```powershell
-# From vera-home root (Windows)
+# From repo root (Windows)
 .\scripts\build_xai_dictation.ps1
 # Exe only:
 .\scripts\build_xai_dictation.ps1 -SkipInno

@@ -16,7 +16,7 @@ Default profile is **Scottish English** (slower live typing for fewer wrong word
 ## How to test (no paid API needed for unit tests)
 
 ```powershell
-cd C:\Users\Vera-at-home\projects\vera-home
+cd <repo-root>
 .\.venv\Scripts\python.exe -m pytest tests\test_xtalk_live_type.py tests\test_xtalk_text_format.py -q
 ```
 

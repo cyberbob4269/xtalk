@@ -8,7 +8,7 @@ Windows dictation bar powered by **xAI speech-to-text** (BYOK). Live typing into
 
 https://github.com/cyberbob4269/xtalk/releases/download/v1.0.3/xTalk-Setup.exe
 
-This repo is the **product source**. The public installer is the GitHub Release asset at the URL above (tag `v1.0.3`).
+This repo is the **product source**. The public installer is the GitHub Release asset at the URL above (tag `v1.0.3`, release page: https://github.com/cyberbob4269/xtalk/releases/tag/v1.0.3).
 
 ## Layout
 
