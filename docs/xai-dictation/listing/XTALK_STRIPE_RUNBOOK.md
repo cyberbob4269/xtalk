@@ -23,7 +23,7 @@ Use when repeating paid delivery for xTalk / Talk to Your Computer.
 3. Start stack; set `XTALK_PUBLIC_BASE_URL` to tunnel; `--configure-links`
 4. Also set `XTALK_STATIC_DOWNLOAD_URL` to GitHub Release asset (survives tunnel drops)
 5. `stripe_fulfill_xtalk.py --configure-links` — **defaults to GitHub download** as the Stripe success redirect (no dead trycloudflare pages). Use `--configure-links --thanks` only when a live tunnel is intentionally up.
-6. Test with `XTALKTEST` on launch Payment Link (internal only)
+6. Run one internal test checkout on the launch Payment Link; confirm download resolves to the GitHub Release installer.
 
 ## Refund a live test-buy
 
@@ -58,7 +58,7 @@ Find `payment_intent` from Checkout Session (`cs_live_...`) via `GET /checkout/s
 - Product `prod_Us6KBSKGSEFRWZ`
 - £14.99 `price_1TsM8HDHa6mDnQGTwBpLBaH3` · £9.99 `price_1TsMoZDHa6mDnQGTg3muhGTL`
 - Links: full `plink_1TsMEIDHa6mDnQGTfnIGps3i` · launch `plink_1TsMoqDHa6mDnQGTgKNpaINi`
-- Test coupon `xtalk_testbuy_free` · code `XTALKTEST`
+- Canonical installer: https://github.com/cyberbob4269/xtalk/releases/download/v1.0.3/xTalk-Setup.exe
 
 ## Docs
 

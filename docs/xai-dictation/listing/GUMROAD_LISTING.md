@@ -9,7 +9,7 @@ Paste into Gumroad. File to upload: `dist/xai-dictation/xTalk-Setup.exe`
 | **Name** | Talk to Your Computer |
 | **Subtitle / summary** | xTalk — Windows dictation · bring your own xAI key |
 | **Price** | £14.99 (or £9.99 launch week) |
-| **File** | `xTalk-Setup.exe` |
+| **File** | `xTalk-Setup.exe` (same build as [GitHub Release v1.0.3](https://github.com/cyberbob4269/xtalk/releases/download/v1.0.3/xTalk-Setup.exe)) |
 | **Seller** | Netwrx Solutions Limited |
 | **Tags** | windows, dictation, productivity, accessibility, ai, speech-to-text |
 

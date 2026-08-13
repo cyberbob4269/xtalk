@@ -4,7 +4,7 @@
 **Buy UK launch:** https://buy.stripe.com/fZu9ATcTI87PbK26Hmbo401  
 **Buy UK full:** https://buy.stripe.com/8x26oHg5U0Fn6pI8Pubo400  
 **Buy US $9.99:** https://buy.stripe.com/8x26oHg5U5ZH4hAfdSbo402  
-**Test code (internal only):** `XTALKTEST` — do **not** publish publicly.
+**Buyer installer:** https://github.com/cyberbob4269/xtalk/releases/download/v1.0.3/xTalk-Setup.exe
 
 Honest pitch: floating Windows dictation · BYOK xAI key · one-time pay · not affiliated with xAI/SpaceX.
 
@@ -38,7 +38,7 @@ Do **not** buy fake reviews or spam Discord “promo” channels. Platforms ban 
 - [x] Stripe Payment Link + webhook + public download thanks page
 - [x] Static installer URL (GitHub Release) + Range/streaming download
 - [x] US $9.99 + UK £9.99 payment links
-- [ ] One clean `XTALKTEST` checkout → full Setup download (when stack is up)
+- [ ] One clean test checkout → full Setup download from GitHub Release
 - [ ] Pin buy link in bio / tools page
 
 ### Day 1+ — owned channels (in progress)
@@ -112,14 +112,9 @@ Stop guessing after 10: keep the top 2 channels, cut the rest.
 
 ## Ops while selling
 
-While Cloudflare quick-tunnel is up, **PC must stay on** with:
-- `stripe_xtalk_webhook_server.py` (:8787)
-- `cloudflared tunnel`
-- `stripe listen --live` (or Dashboard webhook to a stable host)
+Buyer downloads are served from the **GitHub Release** (`XTALK_STATIC_DOWNLOAD_URL`). Stripe success redirects should point there — not at ephemeral Cloudflare quick tunnels.
 
-Tunnel URL changes if restarted — re-run `--configure-links` after each new tunnel.
-
-**Production next:** named Cloudflare tunnel or R2 + `XTALK_STATIC_DOWNLOAD_URL` + Resend email so delivery works when your PC sleeps.
+For local webhook dev, `xtalk_fulfillment_stack.ps1` can run the server plus `stripe listen`. Tunnel URLs change when restarted; never wire those into Payment Link success URLs for real buyers.
 
 ---
 
@@ -127,5 +122,4 @@ Tunnel URL changes if restarted — re-run `--configure-links` after each new tu
 
 - No “free AI included” — speech is billed by xAI to the buyer  
 - No SpaceX / xAI affiliation claims  
-- No fake scarcity beyond real launch week  
-- Publish `XTALKTEST` nowhere public
+- No fake scarcity beyond real launch week

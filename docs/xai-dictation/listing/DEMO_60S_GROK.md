@@ -60,7 +60,7 @@ no SpaceX branding, no fake store badges.
 ## Generate + stitch
 
 ```powershell
-cd C:\Users\Vera-at-home\projects\vera-home
+cd <repo-root>
 .\.venv\Scripts\python.exe scripts\social\xai_imagine.py video --youtube --duration 15 `
   --slug xtalk-demo-a-open --prompt "<Clip A prompt>"
 # repeat B/C/D …
