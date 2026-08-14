@@ -9,9 +9,9 @@ from pathlib import Path
 import urllib.error
 import urllib.request
 
-from src.xai_tts import _load_dotenv_once, _resolve_xai_api_key
+from src.stt_routing import XAI_STT_URL, resolve_stt_post
+from src.xai_tts import _load_dotenv_once
 
-XAI_STT_URL = "https://api.x.ai/v1/stt"
 DEFAULT_LANGUAGE = "en"
 
 
@@ -49,14 +49,18 @@ def _encode_multipart(
     return b"\r\n".join(chunks)
 
 
-def _stt_http_error_message(code: int, detail: str) -> str:
+def _stt_http_error_message(code: int, detail: str, *, byok: bool) -> str:
     if code == 401:
-        return "Invalid or missing XAI API key"
+        return (
+            "Invalid or missing XAI API key"
+            if byok
+            else "Hosted speech service rejected the request (401)"
+        )
     if code == 413:
         return "Audio file too large (max 500 MB)"
     if code == 429:
-        return "xAI STT rate limited — retry shortly"
-    return f"xAI STT HTTP {code}: {detail[:400]}"
+        return "Speech rate limited — retry shortly"
+    return f"STT HTTP {code}: {detail[:400]}"
 
 
 def transcribe_xai_stt(
@@ -67,11 +71,10 @@ def transcribe_xai_stt(
     formatted: bool = True,
     keyterms: list[str] | tuple[str, ...] | None = None,
 ) -> str:
-    """Transcribe a WAV (or other supported) file via x.ai STT."""
+    """Transcribe a WAV (or other supported) file via x.ai STT or the hosted proxy."""
     _load_dotenv_once()
-    key = (api_key or _resolve_xai_api_key() or "").strip()
-    if not key:
-        raise RuntimeError("XAI_API_KEY is not set")
+    post_url, auth_headers = resolve_stt_post(api_key=api_key)
+    byok = bool(auth_headers)
 
     path = Path(wav_path)
     if not path.is_file():
@@ -95,13 +98,14 @@ def transcribe_xai_stt(
         ("file", audio, path.name),
         boundary,
     )
+    headers = {
+        **auth_headers,
+        "Content-Type": f"multipart/form-data; boundary={boundary}",
+    }
     req = urllib.request.Request(
-        XAI_STT_URL,
+        post_url,
         data=body,
-        headers={
-            "Authorization": f"Bearer {key}",
-            "Content-Type": f"multipart/form-data; boundary={boundary}",
-        },
+        headers=headers,
         method="POST",
     )
     try:
@@ -109,11 +113,11 @@ def transcribe_xai_stt(
             payload = json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", errors="replace")
-        raise RuntimeError(_stt_http_error_message(exc.code, detail)) from exc
+        raise RuntimeError(_stt_http_error_message(exc.code, detail, byok=byok)) from exc
 
     text = payload.get("text") if isinstance(payload, dict) else None
     if not isinstance(text, str):
-        raise RuntimeError(f"xAI STT unexpected response: {payload!r}"[:300])
+        raise RuntimeError(f"STT unexpected response: {payload!r}"[:300])
     text = text.strip()
     if not text:
         raise RuntimeError("No speech detected in audio")

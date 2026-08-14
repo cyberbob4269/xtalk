@@ -1,4 +1,4 @@
-"""Glossy black first-run / Change API key wizard for xTalk."""
+"""Glossy black speech settings wizard for xTalk (included speech default, optional BYOK)."""
 
 from __future__ import annotations
 
@@ -17,7 +17,9 @@ if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
 from config import (  # noqa: E402
+    clear_user_env,
     get_active_provider_id,
+    has_configured_key,
     load_prefs,
     resolve_api_key_for_provider,
     save_prefs,
@@ -53,7 +55,6 @@ def _apply_dark_titlebar(widget: tk.Misc) -> None:
         if parent:
             hwnd = int(parent)
         value = ctypes.c_int(1)
-        # 20 = Win10 20H1+; 19 = earlier builds
         for attr in (20, 19):
             ctypes.windll.dwmapi.DwmSetWindowAttribute(
                 hwnd, attr, ctypes.byref(value), ctypes.sizeof(value)
@@ -63,13 +64,14 @@ def _apply_dark_titlebar(widget: tk.Misc) -> None:
 
 
 class GlossySetupWizard:
-    """BYOK setup. Standalone uses a real Tk() root so the window cannot vanish."""
+    """Speech settings: included speech by default; optional BYOK expander."""
 
     def __init__(self, master: tk.Misc | None = None, *, force: bool = False) -> None:
         self._created_root = master is None
         self._force = force
         self.result_ok = False
         self._busy = False
+        self._byok_visible = has_configured_key()
 
         if master is None:
             self.root = tk.Tk()
@@ -78,7 +80,7 @@ class GlossySetupWizard:
             self.root = master.winfo_toplevel()
             self.win = tk.Toplevel(master)
 
-        self.win.title("xTalk — Setup")
+        self.win.title("xTalk — Speech settings")
         self.win.configure(bg=BG)
         try:
             self.win.resizable(True, True)
@@ -106,7 +108,6 @@ class GlossySetupWizard:
         self.win.after(80, self._force_visible)
 
     def _fit_window(self) -> None:
-        """Grow window to fit content; clamp to ~90% of screen (DPI-safe)."""
         self.win.update_idletasks()
         sw = max(800, int(self.win.winfo_screenwidth()))
         sh = max(600, int(self.win.winfo_screenheight()))
@@ -191,17 +192,16 @@ class GlossySetupWizard:
         style.map("Glossy.TCheckbutton", background=[("active", BG)])
 
     def _build_ui(self) -> None:
-        # Footer FIRST so Save/Cancel stay visible under DPI scaling.
         footer = tk.Frame(self.win, bg=BG, padx=24, pady=16)
         footer.pack(side="bottom", fill="x")
 
-        self._save_btn = tk.Button(
+        self._included_btn = tk.Button(
             footer,
-            text="Save & continue",
-            command=self._on_save,
-            bg=ACCENT,
+            text="Use included speech",
+            command=self._on_use_included,
+            bg=OK,
             fg="#0a0a0c",
-            activebackground="#6bb3ff",
+            activebackground="#5ee0a8",
             activeforeground="#0a0a0c",
             relief="flat",
             font=("Segoe UI Semibold", 11),
@@ -209,7 +209,7 @@ class GlossySetupWizard:
             pady=10,
             cursor="hand2",
         )
-        self._save_btn.pack(side="right")
+        self._included_btn.pack(side="right")
 
         tk.Button(
             footer,
@@ -235,18 +235,54 @@ class GlossySetupWizard:
         )
         ttk.Label(
             outer,
-            text="Bring your own API key. Keys stay on this PC as Windows User environment variables — never uploaded to us.",
+            text="Speech is included — click the mic and start talking. No API key needed.",
             style="Muted.TLabel",
             wraplength=520,
-        ).pack(anchor="w", pady=(6, 18))
+        ).pack(anchor="w", pady=(6, 8))
+        ttk.Label(
+            outer,
+            text="Power users can optionally paste their own xAI key below for direct billing and live streaming.",
+            style="Muted.TLabel",
+            wraplength=520,
+        ).pack(anchor="w", pady=(0, 18))
 
-        ttk.Label(outer, text="Provider", style="Glossy.TLabel").pack(anchor="w")
+        prefs = load_prefs()
+        self._startup_var = tk.BooleanVar(value=bool(prefs.get("start_with_windows", True)))
+        ttk.Checkbutton(
+            outer,
+            text="Start with Windows",
+            variable=self._startup_var,
+            style="Glossy.TCheckbutton",
+        ).pack(anchor="w", pady=(0, 16))
+
+        self._toggle_byok_btn = tk.Button(
+            outer,
+            text=("▾ Hide advanced: your own xAI key" if self._byok_visible else "▸ Advanced: use your own xAI key"),
+            command=self._toggle_byok,
+            bg=BG_PANEL,
+            fg=FG_MUTED,
+            activebackground=BORDER,
+            activeforeground=FG,
+            relief="flat",
+            font=("Segoe UI", 9),
+            padx=10,
+            pady=8,
+            anchor="w",
+            cursor="hand2",
+        )
+        self._toggle_byok_btn.pack(anchor="w", fill="x", pady=(0, 8))
+
+        self._byok_frame = tk.Frame(outer, bg=BG_PANEL, padx=14, pady=14)
+        if self._byok_visible:
+            self._byok_frame.pack(fill="x", pady=(0, 12))
+
+        ttk.Label(self._byok_frame, text="Provider", style="Glossy.TLabel").pack(anchor="w")
         self._provider_labels = {p.label: p.id for p in list_providers()}
         self._provider_var = tk.StringVar()
         active = get_provider(get_active_provider_id())
         self._provider_var.set(active.label)
         combo = ttk.Combobox(
-            outer,
+            self._byok_frame,
             textvariable=self._provider_var,
             values=list(self._provider_labels.keys()),
             state="readonly",
@@ -256,11 +292,11 @@ class GlossySetupWizard:
         combo.pack(anchor="w", pady=(4, 4), fill="x")
         combo.bind("<<ComboboxSelected>>", lambda _e: self._on_provider_change())
 
-        self._help = ttk.Label(outer, text="", style="Muted.TLabel", wraplength=520)
+        self._help = ttk.Label(self._byok_frame, text="", style="Muted.TLabel", wraplength=480)
         self._help.pack(anchor="w", pady=(0, 12))
 
-        ttk.Label(outer, text="API key", style="Glossy.TLabel").pack(anchor="w")
-        key_row = ttk.Frame(outer, style="Glossy.TFrame")
+        ttk.Label(self._byok_frame, text="API key", style="Glossy.TLabel").pack(anchor="w")
+        key_row = ttk.Frame(self._byok_frame, style="Glossy.TFrame")
         key_row.pack(fill="x", pady=(4, 4))
         self._show_key = tk.BooleanVar(value=False)
         self._key_var = tk.StringVar()
@@ -292,36 +328,52 @@ class GlossySetupWizard:
         ).pack(side="left", padx=(8, 0))
 
         link = tk.Label(
-            outer,
+            self._byok_frame,
             text="Open provider console ↗",
             fg=ACCENT,
-            bg=BG,
+            bg=BG_PANEL,
             cursor="hand2",
             font=("Segoe UI", 9, "underline"),
         )
         link.pack(anchor="w", pady=(4, 12))
         link.bind("<Button-1>", lambda _e: self._open_console())
 
-        prefs = load_prefs()
-        self._startup_var = tk.BooleanVar(value=bool(prefs.get("start_with_windows", True)))
-        ttk.Checkbutton(
-            outer,
-            text="Start with Windows",
-            variable=self._startup_var,
-            style="Glossy.TCheckbutton",
-        ).pack(anchor="w", pady=(0, 16))
+        self._save_btn = tk.Button(
+            self._byok_frame,
+            text="Save API key",
+            command=self._on_save_key,
+            bg=ACCENT,
+            fg="#0a0a0c",
+            activebackground="#6bb3ff",
+            activeforeground="#0a0a0c",
+            relief="flat",
+            font=("Segoe UI Semibold", 10),
+            padx=14,
+            pady=8,
+            cursor="hand2",
+        )
+        self._save_btn.pack(anchor="w")
 
         self._status = ttk.Label(outer, text="", style="Status.TLabel")
-        self._status.pack(anchor="w", pady=(0, 12))
+        self._status.pack(anchor="w", pady=(8, 12))
 
         self._on_provider_change()
         existing = resolve_api_key_for_provider(self._current_provider_id())
         if existing:
             self._key_var.set(existing)
-            self._set_status("Key already saved on this PC. Edit and Save to update.", OK)
+            self._set_status("Your own xAI key is saved on this PC.", OK)
 
     def _current_provider_id(self) -> str:
         return self._provider_labels.get(self._provider_var.get(), "xai")
+
+    def _toggle_byok(self) -> None:
+        self._byok_visible = not self._byok_visible
+        if self._byok_visible:
+            self._byok_frame.pack(fill="x", pady=(0, 12))
+            self._toggle_byok_btn.configure(text="▾ Hide advanced: your own xAI key")
+        else:
+            self._byok_frame.pack_forget()
+            self._toggle_byok_btn.configure(text="▸ Advanced: use your own xAI key")
 
     def _on_provider_change(self) -> None:
         p = get_provider(self._current_provider_id())
@@ -331,7 +383,8 @@ class GlossySetupWizard:
             self._set_status(f"{p.label} is not available yet. Choose xAI.", ERR)
         else:
             self._save_btn.configure(state="normal")
-            self._set_status("", FG_MUTED)
+            if not self._status.cget("text"):
+                self._set_status("", FG_MUTED)
 
     def _toggle_show(self) -> None:
         self._show_key.set(not self._show_key.get())
@@ -351,7 +404,30 @@ class GlossySetupWizard:
             pass
         self.win.destroy()
 
-    def _on_save(self) -> None:
+    def _finish_ok(self) -> None:
+        try:
+            self.win.grab_release()
+        except tk.TclError:
+            pass
+        self.win.destroy()
+
+    def _on_use_included(self) -> None:
+        if self._busy:
+            return
+        try:
+            clear_user_env(get_provider("xai").env_var)
+            prefs = load_prefs()
+            prefs["speech_mode"] = "included"
+            save_prefs(prefs)
+            set_start_with_windows(self._startup_var.get())
+        except Exception as exc:
+            self._set_status(f"Could not save settings: {exc}", ERR)
+            return
+        self.result_ok = True
+        self._set_status("Using included speech.", OK)
+        self.win.after(250, self._finish_ok)
+
+    def _on_save_key(self) -> None:
         if self._busy:
             return
         pid = self._current_provider_id()
@@ -373,7 +449,7 @@ class GlossySetupWizard:
             def done() -> None:
                 self._busy = False
                 if not ok:
-                    self._save_btn.configure(state="normal", text="Save & continue")
+                    self._save_btn.configure(state="normal", text="Save API key")
                     self._set_status(msg, ERR)
                     return
                 try:
@@ -381,10 +457,11 @@ class GlossySetupWizard:
                     set_active_provider_id(pid)
                     prefs = load_prefs()
                     prefs["provider"] = pid
+                    prefs["speech_mode"] = "byok"
                     save_prefs(prefs)
                     set_start_with_windows(self._startup_var.get())
                 except Exception as exc:
-                    self._save_btn.configure(state="normal", text="Save & continue")
+                    self._save_btn.configure(state="normal", text="Save API key")
                     self._set_status(f"Env write failed: {exc}", ERR)
                     return
                 self.result_ok = True
@@ -395,19 +472,12 @@ class GlossySetupWizard:
 
         threading.Thread(target=work, daemon=True).start()
 
-    def _finish_ok(self) -> None:
-        try:
-            self.win.grab_release()
-        except tk.TclError:
-            pass
-        self.win.destroy()
-
     def mainloop(self) -> None:
         self.root.mainloop()
 
 
 def run_setup_wizard(*, parent: tk.Misc | None = None, force: bool = False) -> bool:
-    """Show wizard; return True if key saved successfully."""
+    """Show speech settings; return True if user saved included or BYOK mode."""
     wiz = GlossySetupWizard(parent, force=force)
     if parent is None:
         wiz.mainloop()
@@ -417,9 +487,8 @@ def run_setup_wizard(*, parent: tk.Misc | None = None, force: bool = False) -> b
 
 
 def ensure_key_or_setup(parent: tk.Misc | None = None) -> bool:
-    if resolve_api_key_for_provider():
-        return True
-    return run_setup_wizard(parent=parent, force=True)
+    """Speech is available via included path; wizard is optional."""
+    return True
 
 
 if __name__ == "__main__":

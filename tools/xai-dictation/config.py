@@ -11,6 +11,8 @@ APP_NAME = "xTalk"
 LEGACY_APP_NAME = "xAI-Dictation"
 PROVIDER_ENV = "DICTATION_PROVIDER"
 PREFS_NAME = "prefs.json"
+STT_PROXY_URL_ENV = "XTALK_STT_PROXY_URL"
+DEFAULT_STT_PROXY_BASE = "https://stt.netwrxsolutions.com"
 
 
 def resolve_config_dir() -> Path:
@@ -161,7 +163,15 @@ def resolve_api_key_for_provider(provider_id: str | None = None, *, env_var: str
     return ""
 
 
+def get_stt_proxy_base_url() -> str:
+    """Hosted STT proxy origin (no trailing slash)."""
+    from src.stt_routing import get_stt_proxy_base_url as _proxy_base
+
+    return _proxy_base()
+
+
 def has_configured_key(provider_id: str | None = None) -> bool:
+    """True when the user saved a BYOK key (hosted speech does not count)."""
     from providers import get_provider
 
     pid = provider_id or get_active_provider_id()
@@ -169,6 +179,19 @@ def has_configured_key(provider_id: str | None = None) -> bool:
     if not p.enabled:
         return False
     return bool(resolve_api_key_for_provider(pid, env_var=p.env_var))
+
+
+def speech_is_available(provider_id: str | None = None) -> bool:
+    """True when STT can run: BYOK key or hosted proxy URL."""
+    from providers import get_provider
+
+    pid = provider_id or get_active_provider_id()
+    p = get_provider(pid)
+    if not p.enabled:
+        return False
+    if resolve_api_key_for_provider(pid, env_var=p.env_var):
+        return True
+    return bool(get_stt_proxy_base_url())
 
 
 def startup_shortcut_path() -> Path:

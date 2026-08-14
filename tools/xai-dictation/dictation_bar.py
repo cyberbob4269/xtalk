@@ -365,7 +365,7 @@ class DictationApp:
 
     def _on_settings(self) -> None:
         menu = tk.Menu(self.root, tearoff=0, bg="#161822", fg="#e8e8f0", activebackground="#00b4ff")
-        menu.add_command(label="Change API key…", command=self._change_api_key)
+        menu.add_command(label="Speech settings…", command=self._open_speech_settings)
         prefs = load_prefs()
         start_on = bool(prefs.get("start_with_windows", True))
         menu.add_command(
@@ -432,14 +432,14 @@ class DictationApp:
             f"{profile_label(nxt)} on — slower live typing for better accuracy",
             seconds=3.0,
         )
-    def _change_api_key(self) -> None:
+    def _open_speech_settings(self) -> None:
         from setup_wizard import run_setup_wizard
 
         ok = run_setup_wizard(parent=self.root, force=True)
         if ok:
-            self._show_status("API key updated", seconds=2.5)
+            self._show_status("Speech settings updated", seconds=2.5)
         else:
-            self._show_status("Key setup cancelled", seconds=2.0)
+            self._show_status("Speech settings unchanged", seconds=2.0)
 
     def _toggle_startup(self) -> None:
         prefs = load_prefs()
@@ -567,7 +567,7 @@ class DictationApp:
             self._live_typing,
         )
 
-        # Live ON: open streaming STT (type only locked finals).
+        # Live ON: open streaming STT when BYOK key present (direct xAI WebSocket).
         # Live OFF (classic): record WAV only → file STT → paste once at end.
         if self._live_typing:
             try:
@@ -577,39 +577,26 @@ class DictationApp:
                     raise RuntimeError(f"{provider.label} is not available yet.")
                 api_key = resolve_api_key_for_provider(pid, env_var=provider.env_var)
                 if not api_key:
-                    raise RuntimeError("No API key configured. Open gear → Change API key…")
-                StreamingSTTSession = _import_stream_stt()
-                profile = self._accent_profile
-                session = StreamingSTTSession(
-                    api_key,
-                    on_partial=self._on_stream_partial,
-                    language="en",
-                    endpointing_ms=endpointing_ms(profile),
-                    keyterms=keyterms_for_profile(profile),
-                    smart_turn=smart_turn_threshold(profile),
-                    smart_turn_timeout_ms=SMART_TURN_TIMEOUT_MS if smart_turn_threshold(profile) else None,
-                )
-                session.start()
-                self._stream_session = session
-                log.info("Streaming STT ready profile=%s (finals-only live type)", profile)
+                    log.info("No BYOK key — live stream skipped; file STT via included speech at end")
+                else:
+                    StreamingSTTSession = _import_stream_stt()
+                    profile = self._accent_profile
+                    session = StreamingSTTSession(
+                        api_key,
+                        on_partial=self._on_stream_partial,
+                        language="en",
+                        endpointing_ms=endpointing_ms(profile),
+                        keyterms=keyterms_for_profile(profile),
+                        smart_turn=smart_turn_threshold(profile),
+                        smart_turn_timeout_ms=SMART_TURN_TIMEOUT_MS if smart_turn_threshold(profile) else None,
+                    )
+                    session.start()
+                    self._stream_session = session
+                    log.info("Streaming STT ready profile=%s (finals-only live type)", profile)
             except Exception as exc:
                 log.exception("Streaming STT unavailable — will fall back to file STT after stop")
                 self._stream_session = None
                 self._show_status(f"Live stream off ({exc}); will paste at end…", seconds=2.5)
-        else:
-            # Still require a key so finish can file-STT.
-            try:
-                pid = get_active_provider_id()
-                provider = get_provider(pid)
-                if not provider.enabled or provider.id != "xai":
-                    raise RuntimeError(f"{provider.label} is not available yet.")
-                api_key = resolve_api_key_for_provider(pid, env_var=provider.env_var)
-                if not api_key:
-                    raise RuntimeError("No API key configured. Open gear → Change API key…")
-            except Exception as exc:
-                self._show_status(f"STT not ready: {exc}", error=True)
-                self._ui.set_state("error")
-                return
 
         try:
             self._recorder.start()
@@ -807,23 +794,20 @@ class DictationApp:
                 finally:
                     self._stream_session = None
 
-            # Only run file STT when live typing did not already fill the box.
+            # File STT works with BYOK or included hosted speech (no key required).
             if wav_path is not None and len((self._typed_session or "").strip()) < 8:
                 try:
                     pid = get_active_provider_id()
                     provider = get_provider(pid)
                     if provider.enabled and provider.id == "xai":
-                        api_key = resolve_api_key_for_provider(pid, env_var=provider.env_var)
-                        if api_key:
-                            transcribe = _import_stt()
-                            file_text = transcribe(
-                                wav_path,
-                                api_key=api_key,
-                                formatted=False,
-                                language="en",
-                                keyterms=keyterms_for_profile(self._accent_profile),
-                            )
-                            log.info("File STT ok: %r", file_text[:200] if file_text else "")
+                        transcribe = _import_stt()
+                        file_text = transcribe(
+                            wav_path,
+                            formatted=False,
+                            language="en",
+                            keyterms=keyterms_for_profile(self._accent_profile),
+                        )
+                        log.info("File STT ok: %r", file_text[:200] if file_text else "")
                 except Exception as exc:
                     log.exception("File STT failed")
                     if not text.strip():
@@ -1035,24 +1019,6 @@ def main() -> None:
     if not _ensure_single_instance():
         raise SystemExit(0)
 
-
-    # First-run / missing key → glossy BYOK wizard (User env), then bar.
-    if not resolve_api_key_for_provider():
-        from setup_wizard import run_setup_wizard
-
-        log.info("No API key — launching setup wizard")
-        if not run_setup_wizard(force=True):
-            import ctypes
-
-            ctypes.windll.user32.MessageBoxW(
-                0,
-                "Setup was cancelled.\n\n"
-                "xTalk needs your xAI API key to work.\n"
-                "Start xTalk again and paste a key from console.x.ai",
-                "xTalk",
-                0x00000030,
-            )
-            raise SystemExit("Setup cancelled — no API key configured.")
 
     log.info("Launching dictation bar (provider=%s)", get_active_provider_id())
     DictationApp().run()

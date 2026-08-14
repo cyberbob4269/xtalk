@@ -7,7 +7,7 @@ Paste into Gumroad. File to upload: `dist/xai-dictation/xTalk-Setup.exe`
 | Field | Value |
 |-------|--------|
 | **Name** | Talk to Your Computer |
-| **Subtitle / summary** | xTalk — Windows dictation · bring your own xAI key |
+| **Subtitle / summary** | xTalk — Windows dictation · speech included |
 | **Price** | £14.99 (or £9.99 launch week) |
 | **File** | `xTalk-Setup.exe` (same build as [GitHub Release v1.0.3](https://github.com/cyberbob4269/xtalk/releases/download/v1.0.3/xTalk-Setup.exe)) |
 | **Seller** | Netwrx Solutions Limited |
@@ -19,10 +19,10 @@ Paste into Gumroad. File to upload: `dist/xai-dictation/xTalk-Setup.exe`
 
 xTalk is a floating Windows dictation bar. Click the mic, speak, and text appears in the focused box — Notepad, browsers, Cursor, Office.
 
-- Bring your **own xAI Speech-to-Text API key** (console.x.ai)
-- Your key stays in **Windows User environment variables** on your PC — we never receive it
+- **Speech included** — install and dictate, no API key required
+- Optional: bring your **own xAI Speech-to-Text API key** (console.x.ai) for direct billing and live streaming
+- BYOK keys stay in **Windows User environment variables** on your PC — we never receive them
 - One-time purchase · Windows 10/11 · microphone required
-- Speech usage is billed by **xAI on your account**
 
 Independent product from Netwrx Solutions Limited. **Not affiliated with xAI or SpaceX.**
 
@@ -31,14 +31,11 @@ Independent product from Netwrx Solutions Limited. **Not affiliated with xAI or 
 **Windows says “protected your PC”?**  
 SmartScreen on unsigned/new installs. Click **More info** → **Run anyway**. Publisher shows Unknown until Netwrx ships a code-signed build. Details: `docs/xai-dictation/SMARTSCREEN.md`.
 
-**How do I get an API key?**  
-https://console.x.ai → API Keys → create → paste into the glossy setup window on first launch.
+**Do I need an API key?**  
+No — speech is included. Advanced users can paste an xAI key under Gear → Speech settings.
 
 **Mic not working?**  
 Windows Settings → Privacy → Microphone → allow apps.
-
-**I saved the key but another app doesn’t see it?**  
-Sign out once, or restart Explorer. New processes pick up User environment variables after refresh.
 
 **Refunds**  
 14 days if Setup fails to install on Windows 10/11.

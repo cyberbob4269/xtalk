@@ -1,6 +1,6 @@
 # Sell and publish — xTalk (Talk to Your Computer)
 
-Standalone Windows dictation bar. Buyers pay for the app; they bring their own xAI (later ElevenLabs) API key. You never store buyer keys.
+Standalone Windows dictation bar. Buyers pay for the app; **speech is included** via a hosted STT proxy. Optional BYOK for power users (direct xAI billing + live streaming).
 
 ## Product facts
 
@@ -9,7 +9,8 @@ Standalone Windows dictation bar. Buyers pay for the app; they bring their own x
 | Store title | **Talk to Your Computer** |
 | Brand | **xTalk** |
 | App | Floating always-on-top mic → STT → paste into focused text box |
-| Keys | BYOK → Windows **User** env (`XAI_API_KEY`, `DICTATION_PROVIDER`) |
+| Speech (default) | Hosted STT proxy (`https://stt.netwrxsolutions.com`) — no buyer key |
+| Speech (optional) | BYOK → Windows **User** env `XAI_API_KEY` → direct `api.x.ai` |
 | Prefs | `%LocalAppData%\xTalk\prefs.json` (no secrets) |
 | Binary | `xtalk.exe` |
 | Installer | `dist/xai-dictation/xTalk-Setup.exe` |
@@ -38,7 +39,11 @@ $env:XTALK_SIGN_SUBJECT = "Netwrx Solutions Limited"
 .\scripts\build_xai_dictation.ps1
 ```
 
-First launch after install opens the **glossy black** setup wizard (provider + paste key + validate). Gear → **Change API key…** reopens it.
+First launch opens the dictation bar directly. Gear → **Speech settings…** for optional BYOK or to return to included speech.
+
+## Hosted STT proxy (operator)
+
+Deploy `workers/stt-proxy/` to Cloudflare Workers. Set `XAI_API_KEY` as a Worker secret — never in the client or this repo. See `workers/stt-proxy/README.md`.
 
 ## Payment (v1 locked)
 
@@ -57,7 +62,7 @@ First launch after install opens the **glossy black** setup wizard (provider + p
 1. Create product **Talk to Your Computer** (brand: xTalk).
 2. Upload `xTalk-Setup.exe` as the digital file.
 3. Price £14.99 (or £9.99 launch week).
-4. Description must say: **bring your own xAI API key**; speech billed on their xAI account.
+4. Description must say: **speech included**; optional BYOK for direct xAI billing.
 5. Support email / refund policy (14 days if Setup fails).
 6. Payouts → Netwrx bank (Monzo Business).
 7. Not affiliated with xAI or SpaceX.
@@ -69,7 +74,7 @@ See [listing/GUMROAD_LISTING.md](listing/GUMROAD_LISTING.md).
 ### Tag hooks
 
 1. **Talk to your computer.**
-2. Your voice. Any text box. Your xAI key.
+2. Your voice. Any text box. Speech included.
 3. Not a chatbot — text lands where the cursor is.
 
 ## Ads / discovery (light)
@@ -80,15 +85,16 @@ See [listing/GUMROAD_LISTING.md](listing/GUMROAD_LISTING.md).
 
 ## Dev vs buyer keys
 
-| Mode | Key source |
-|------|------------|
-| Buyer / frozen exe | User env only (wizard) |
+| Mode | STT path |
+|------|----------|
+| Buyer / frozen exe (default) | Hosted proxy — no key |
+| Buyer BYOK | User env `XAI_API_KEY` → direct api.x.ai |
 | Dev from repo | User env, else process env, else project `.env` fallback |
 
 Never bake keys into the installer or commit them.
 
 ## Related skills
 
-- `desktop-byok-onboarding` — reusable BYOK wizard pattern
+- `desktop-byok-onboarding` — optional BYOK wizard pattern
 - `sellable-windows-product-launch` — Gumroad/itch/Stripe publish checklist
 - SmartScreen / code signing — [SMARTSCREEN.md](SMARTSCREEN.md)

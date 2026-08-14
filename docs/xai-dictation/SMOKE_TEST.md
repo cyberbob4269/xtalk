@@ -15,14 +15,15 @@
 
 Do once before Gumroad ads:
 
-1. Launch Start Menu **xTalk** (or `%LocalAppData%\xTalk\xtalk.exe`)
-2. If wizard appears: paste a real **short** `xai-…` API key from console.x.ai (not an OAuth token)
-3. Open Notepad → focus → click mic → speak → expect text
-4. Focus Cursor chat → same
-5. Mid-record switch window → pause + stop bleep
-6. Gear → Change API key / Start with Windows
+1. Launch Start Menu **xTalk** (or `%LocalAppData%\xTalk\xtalk.exe`) — bar should appear **without** a blocking key wizard
+2. Open Notepad → focus → click mic → speak → expect text (included speech via hosted proxy)
+3. Focus Cursor chat → same
+4. Mid-record switch window → pause + stop bleep
+5. Gear → Speech settings / Start with Windows
+6. Optional: paste BYOK `xai-…` key in Speech settings → live streaming mode should work when live typing is ON
 
 ## Notes
 
-- Stale long User-env `XAI_API_KEY` values (>256 chars) are ignored so the wizard can collect a real API key.
+- Stale long User-env `XAI_API_KEY` values (>256 chars) are ignored.
 - SmartScreen may warn on unsigned Setup — expected for v1.
+- Hosted proxy must be deployed (`workers/stt-proxy/`) for included speech in production.

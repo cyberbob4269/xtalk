@@ -5,10 +5,10 @@ Stripe Product **Description** is plain text only — no markdown headings, bull
 ## Paste this (plain text, under 500 characters)
 
 ```
-Talk to your computer. xTalk is a floating Windows dictation bar: click the mic, speak, and text appears in the focused box (Notepad, Cursor, browsers, Office). Bring your own xAI Speech-to-Text key — it stays on your PC in Windows User environment variables; we never see it. One-time buy. Windows 10/11 + mic. Speech billed by xAI on your account. Netwrx Solutions Limited — not affiliated with xAI or SpaceX.
+Talk to your computer. xTalk is a floating Windows dictation bar: click the mic, speak, and text appears in the focused box (Notepad, Cursor, browsers, Office). Speech is included — no API key needed. Optional: paste your own xAI key in settings for direct billing. One-time buy. Windows 10/11 + mic. Netwrx Solutions Limited — not affiliated with xAI or SpaceX.
 ```
 
-Character count: **398** (limit 500).
+Character count: **~340** (limit 500).
 
 ## Tips for Stripe
 
