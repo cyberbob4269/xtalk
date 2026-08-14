@@ -1,6 +1,6 @@
 # xTalk — Talk to Your Computer
 
-Windows dictation bar powered by **xAI speech-to-text**. **Speech is included** — buyers can dictate immediately after install. Optional **bring-your-own-key (BYOK)** for power users who want direct xAI billing and live WebSocket streaming. One-time Stripe purchase (Netwrx Solutions Limited).
+Windows dictation bar powered by **xAI speech-to-text**. **7-day free trial** on the public installer — full dictation with **speech included**. Buy on Stripe to unlock permanently (license key on thanks page). Optional **bring-your-own-key (BYOK)** for power users who want direct xAI billing and live WebSocket streaming. One-time Stripe purchase (Netwrx Solutions Limited, UK).
 
 **Version:** 1.0.3 (2026-07-16 test / ship candidate)
 
@@ -8,7 +8,7 @@ Windows dictation bar powered by **xAI speech-to-text**. **Speech is included** 
 
 https://github.com/cyberbob4269/xtalk/releases/download/v1.0.3/xTalk-Setup.exe
 
-This repo is the **product source**. The public installer is the GitHub Release asset at the URL above (tag `v1.0.3`, release page: https://github.com/cyberbob4269/xtalk/releases/tag/v1.0.3).
+This repo is the **product source**. The public installer is the GitHub Release asset at the URL above (tag `v1.0.3`, release page: https://github.com/cyberbob4269/xtalk/releases/tag/v1.0.3). Same file for trial and paid buyers; Stripe unlock is a license key, not a separate download.
 
 ## Layout
 
@@ -33,7 +33,7 @@ cd tools\xai-dictation
 
 Prefer installed: `%LOCALAPPDATA%\xTalk\xtalk.exe`
 
-First launch opens the dictation bar directly — no API key required. Gear → **Speech settings…** for optional BYOK or to switch back to included speech.
+First launch opens the dictation bar and starts a **7-day trial**. Gear menu shows trial days remaining. After trial, dictation stops until you buy (£14.99 Stripe) or paste your license key (Gear → Enter license…). No API key required during trial. Gear → **Speech settings…** for optional BYOK.
 
 ## Hosted STT proxy
 

@@ -161,11 +161,14 @@ class Handler(BaseHTTPRequestHandler):
             return
         existing = find_token_for_session(session_id)
         if existing:
+            from src.xtalk_license import license_key_for_session
+
             self._json(
                 200,
                 {
                     "download_url": download_url_for_token(existing["token"]),
                     "session_id": session_id,
+                    "license_key": license_key_for_session(session_id),
                     "cached": True,
                 },
             )
@@ -182,6 +185,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             entry = fulfill_checkout_session(session)
             url = entry.get("download_url")
+            license_key = entry.get("license_key")
         except Exception:
             email = (session.get("customer_details") or {}).get("email") or ""
             tok = issue_download_token(
@@ -191,7 +195,17 @@ class Handler(BaseHTTPRequestHandler):
                 currency=session.get("currency") or "gbp",
             )
             url = download_url_for_token(tok["token"])
-        self._json(200, {"download_url": url, "session_id": session_id})
+            from src.xtalk_license import license_key_for_session
+
+            license_key = license_key_for_session(session_id)
+        self._json(
+            200,
+            {
+                "download_url": url,
+                "session_id": session_id,
+                "license_key": license_key,
+            },
+        )
 
 
 def main() -> int:

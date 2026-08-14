@@ -14,7 +14,9 @@ Standalone Windows dictation bar. Buyers pay for the app; **speech is included**
 | Prefs | `%LocalAppData%\xTalk\prefs.json` (no secrets) |
 | Binary | `xtalk.exe` |
 | Installer | `dist/xai-dictation/xTalk-Setup.exe` |
-| Buyer download (canonical) | https://github.com/cyberbob4269/xtalk/releases/download/v1.0.3/xTalk-Setup.exe |
+| Buyer download (canonical) | https://github.com/cyberbob4269/xtalk/releases/download/v1.0.3/xTalk-Setup.exe — **7-day free trial**, same installer as paid |
+| Trial | 7 days full dictation (speech included); clock stored in `%LocalAppData%\xTalk\prefs.json` + HKCU `XTALK_TRIAL_STARTED` |
+| Paid unlock | Permanent license key on thanks page / email; paste via Gear → **Enter license…** (HKCU `XTALK_LICENSE` + prefs `license`) |
 | Company / bank | Netwrx Solutions Limited → Monzo Business (payouts home, not checkout) |
 | Price v1 | £14.99 one-time (or £9.99 launch week) |
 
@@ -39,7 +41,7 @@ $env:XTALK_SIGN_SUBJECT = "Netwrx Solutions Limited"
 .\scripts\build_xai_dictation.ps1
 ```
 
-First launch opens the dictation bar directly. Gear → **Speech settings…** for optional BYOK or to return to included speech.
+First launch opens the dictation bar directly. **7-day free trial** — full dictation with included speech. Gear shows days remaining. After trial: buy on Stripe or paste license from thanks page. Gear → **Speech settings…** for optional BYOK or to return to included speech.
 
 ## Hosted STT proxy (operator)
 
