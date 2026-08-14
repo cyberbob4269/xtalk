@@ -8,7 +8,7 @@
 2. Complete checkout (use a Stripe Dashboard test coupon if you need a free internal run — never publish promo codes publicly).  
 3. After pay → Stripe redirects to the thanks page → **Download xTalk-Setup.exe** (canonical installer: https://github.com/cyberbob4269/xtalk/releases/download/v1.0.3/xTalk-Setup.exe).  
 4. If SmartScreen appears (“Windows protected your PC” / Unknown publisher): **More info** → **Run anyway** (unsigned v1 — expected).  
-5. Install on a clean profile; confirm wizard + dictation.
+5. Install on a clean profile; confirm bar launches without key wizard + dictation works.
 
 Full price link: https://buy.stripe.com/8x26oHg5U0Fn6pI8Pubo400  
 
@@ -19,7 +19,7 @@ Talk to your computer.
 
 xTalk — floating Windows dictation.
 Your voice → any text box.
-Bring your own xAI key. We never see it.
+Speech included — no API key needed.
 
 Launch £9.99 → https://buy.stripe.com/fZu9ATcTI87PbK26Hmbo401
 ```
