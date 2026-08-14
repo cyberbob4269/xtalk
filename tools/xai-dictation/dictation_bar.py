@@ -28,6 +28,12 @@ from config import (  # noqa: E402
     save_prefs,
     set_start_with_windows,
 )
+from license_dialog import (  # noqa: E402
+    prompt_enter_license,
+    show_paywall_dialog,
+    trial_status_label,
+)
+from src.xtalk_license import can_dictate, ensure_trial_started, is_licensed  # noqa: E402
 from providers import get_provider  # noqa: E402
 from sounds import bleep_done, bleep_target_changed  # noqa: E402
 from live_type import plan_live_append, stable_commit_text  # noqa: E402
@@ -153,6 +159,12 @@ class DictationApp:
         self._live_commit_ms = int(prefs.get("live_commit_ms") or live_commit_ms())
         # Default OFF (classic paste-at-end) — matches first-version reliability.
         self._live_typing = bool(prefs.get("live_typing", False))
+
+        ensure_trial_started()
+        if is_licensed():
+            log.info("Licensed — trial skipped")
+        else:
+            log.info("Trial active or expired (licensed=%s)", is_licensed())
 
         self.root = tk.Tk()
         self.root.title("xTalk")
@@ -360,6 +372,14 @@ class DictationApp:
 
     def _on_settings(self) -> None:
         menu = tk.Menu(self.root, tearoff=0, bg="#161822", fg="#e8e8f0", activebackground="#00b4ff")
+        trial_label = trial_status_label()
+        if trial_label:
+            menu.add_command(label=trial_label, command=self._on_trial_info)
+        if is_licensed():
+            menu.add_command(label="Licensed", command=lambda: self._show_status("xTalk licensed on this PC", seconds=2.5))
+        else:
+            menu.add_command(label="Enter license…", command=self._on_enter_license)
+        menu.add_separator()
         menu.add_command(label="Speech settings…", command=self._open_speech_settings)
         prefs = load_prefs()
         start_on = bool(prefs.get("start_with_windows", True))
@@ -391,6 +411,18 @@ class DictationApp:
             menu.tk_popup(self.root.winfo_rootx() + 12, self.root.winfo_rooty() + BAR_HEIGHT)
         finally:
             menu.grab_release()
+
+    def _on_trial_info(self) -> None:
+        label = trial_status_label()
+        if label:
+            self._show_status(label, seconds=3.5)
+        elif is_licensed():
+            self._show_status("xTalk licensed on this PC", seconds=2.5)
+
+    def _on_enter_license(self) -> None:
+        if prompt_enter_license(self.root):
+            self._show_status("Licensed — thank you!", seconds=3.0)
+            log.info("License activated via settings")
 
     def _toggle_live_typing(self) -> None:
         prefs = load_prefs()
@@ -492,6 +524,11 @@ class DictationApp:
 
     def _toggle_recording(self) -> None:
         if self._finishing:
+            return
+        if not can_dictate():
+            log.info("Trial expired — showing paywall")
+            if show_paywall_dialog(self.root):
+                self._show_status("Licensed — thank you!", seconds=3.0)
             return
         # Keep caret in the remembered text box; never leave the mouse elsewhere.
         saved_mouse = get_cursor_pos()

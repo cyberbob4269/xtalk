@@ -13,7 +13,7 @@
       color: #f2f2f5;
     }
     main {
-      max-width: 28rem; padding: 2rem; text-align: center;
+      max-width: 32rem; padding: 2rem; text-align: center;
     }
     h1 { font-weight: 600; letter-spacing: -0.02em; margin: 0 0 0.5rem; }
     p { color: #b0b0bc; line-height: 1.5; }
@@ -23,7 +23,14 @@
       border-radius: 999px; font-weight: 600;
     }
     .err { color: #ff8a8a; }
-    code { font-size: 0.85em; color: #9ad; }
+    code, .license {
+      font-size: 0.9em; color: #9ad;
+      background: #1a1a28; padding: 0.5rem 0.75rem; border-radius: 6px;
+      display: block; margin: 0.75rem auto; max-width: 100%;
+      word-break: break-all; user-select: all;
+    }
+    .license-box { margin-top: 1.5rem; text-align: left; }
+    .license-box h2 { font-size: 1rem; margin: 0 0 0.35rem; color: #e8e8f0; }
   </style>
 </head>
 <body>
@@ -31,13 +38,21 @@
     <h1>Talk to your computer.</h1>
     <p id="msg">Confirming your payment…</p>
     <p><a class="btn" id="dl" href="#" hidden>Download xTalk-Setup.exe</a></p>
+
+    <div class="license-box" id="license-box" hidden>
+      <h2>Your license key</h2>
+      <p>Paste this in xTalk after install: <strong>Gear → Enter license…</strong> (or when the trial ends).</p>
+      <code class="license" id="license-key"></code>
+      <p style="font-size:0.85rem">Permanent unlock on this PC. Same installer as the free 7-day trial.</p>
+    </div>
+
     <p style="margin-top:1rem">
       <a id="gh" style="color:#9ad" href="https://github.com/cyberbob4269/xtalk/releases/download/v1.0.3/xTalk-Setup.exe">
         Direct download (GitHub — always works)
       </a>
     </p>
     <p style="font-size:0.8rem;margin-top:2rem;opacity:0.6">
-      Speech included. Optional BYOK in settings. Netwrx Solutions Limited — not affiliated with xAI or SpaceX.
+      Speech included. Optional BYOK in settings. UK only. Netwrx Solutions Limited — not affiliated with xAI or SpaceX.
     </p>
   </main>
   <script>
@@ -47,6 +62,8 @@
       const sessionId = params.get("session_id") || "";
       const msg = document.getElementById("msg");
       const dl = document.getElementById("dl");
+      const licenseBox = document.getElementById("license-box");
+      const licenseKey = document.getElementById("license-key");
       if (!sessionId) {
         msg.textContent = "Missing session_id. Use the GitHub download below if you already paid.";
         msg.classList.add("err");
@@ -56,9 +73,13 @@
         const r = await fetch("/api/xtalk/thanks?session_id=" + encodeURIComponent(sessionId));
         const data = await r.json();
         if (!r.ok) throw new Error(data.error || ("HTTP " + r.status));
-        msg.textContent = "Payment confirmed. Download your installer.";
+        msg.textContent = "Payment confirmed. Download your installer and save your license key.";
         dl.href = data.download_url || GITHUB;
         dl.hidden = false;
+        if (data.license_key) {
+          licenseKey.textContent = data.license_key;
+          licenseBox.hidden = false;
+        }
       } catch (e) {
         msg.textContent = "Thanks page offline (" + e.message + "). Use the GitHub download below — same installer.";
         msg.classList.add("err");

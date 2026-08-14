@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+from src.xtalk_license import license_key_for_session
 import os
 import secrets
 import smtplib
@@ -386,9 +387,13 @@ def send_fulfillment_email(*, to_email: str, download_url: str, session_id: str)
     if not to_email or "@" not in to_email:
         return False
     subject = "Your xTalk installer — Talk to Your Computer"
+    license_key = license_key_for_session(session_id)
     body = (
         "Thanks for buying xTalk (Talk to Your Computer).\n\n"
         f"Download the Windows installer here (link expires in 7 days):\n{download_url}\n\n"
+        "Your permanent license key (paste in xTalk after install):\n"
+        f"{license_key}\n\n"
+        "Gear → Enter license… or use Enter license when the trial ends.\n"
         "Install and open xTalk — speech is included, no API key needed.\n"
         "Optional: Gear → Speech settings → paste your own xAI key for direct billing.\n\n"
         "Support: reply to this email.\n"
@@ -444,6 +449,8 @@ def fulfill_checkout_session(session: dict[str, Any]) -> dict[str, Any]:
     if payment_status and payment_status not in ("paid", "no_payment_required"):
         raise RuntimeError(f"Session {session_id} not paid ({payment_status})")
 
+    license_key = license_key_for_session(session_id)
+
     existing = find_token_for_session(session_id)
     if existing:
         dl = download_url_for_token(existing["token"])
@@ -455,6 +462,7 @@ def fulfill_checkout_session(session: dict[str, Any]) -> dict[str, Any]:
             "currency": currency,
             "token": existing["token"],
             "download_url": dl,
+            "license_key": license_key,
             "emailed": False,
             "cached": True,
             "setup_exists": setup_path().is_file(),
@@ -474,6 +482,7 @@ def fulfill_checkout_session(session: dict[str, Any]) -> dict[str, Any]:
         "currency": currency,
         "token": token_rec["token"],
         "download_url": dl,
+        "license_key": license_key,
         "emailed": emailed,
         "setup_exists": setup_path().is_file(),
     }

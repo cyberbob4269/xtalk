@@ -75,6 +75,7 @@ def test_process_webhook_fulfills(monkeypatch, tmp_path):
     assert status == 200
     assert body["fulfilled"] is True
     assert body["result"]["email"] == "buyer@example.com"
+    assert body["result"]["license_key"].startswith("XTALK-")
     assert "https://example.test/api/xtalk/download?token=" in body["result"]["download_url"]
     # idempotent
     status2, body2 = xs.process_webhook_request(payload, _sign(payload, secret))
