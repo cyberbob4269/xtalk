@@ -6,8 +6,12 @@ import hashlib
 import hmac
 import math
 import re
+import sys
 import time
+from collections.abc import Callable
+from pathlib import Path
 
+_CONFIG_ON_PATH = False
 # Symmetric license pepper (format verification — not an API secret).
 LICENSE_PEPPER = "xT4lk-N3twrx-v1-unlock"
 TRIAL_DAYS = 7
@@ -73,13 +77,27 @@ def _read_license_from_env(get_user_env: Callable[[str], str]) -> str:
     return (get_user_env(LICENSE_ENV) or "").strip()
 
 
+def _ensure_config_on_path() -> None:
+    """Match dictation_bar.py: tools/xai-dictation on sys.path, then `from config import …`."""
+    global _CONFIG_ON_PATH
+    if _CONFIG_ON_PATH:
+        return
+    tool_dir = Path(__file__).resolve().parents[1] / "tools" / "xai-dictation"
+    root_dir = tool_dir.parents[1]
+    for p in (root_dir, tool_dir):
+        s = str(p)
+        if s not in sys.path:
+            sys.path.insert(0, s)
+    _CONFIG_ON_PATH = True
+
+
 def _deps(
     kw: dict,
 ) -> tuple[
     Callable[[], dict],
-    Callable[[dict], None] | None,
+    Callable[[dict], None],
     Callable[[str], str],
-    Callable[[str, str], None] | None,
+    Callable[[str, str], None],
 ]:
     load_prefs = kw.get("load_prefs")
     save_prefs = kw.get("save_prefs")
@@ -87,15 +105,17 @@ def _deps(
     set_user_env = kw.get("set_user_env")
 
     if load_prefs is None or get_user_env is None:
-        from tools.xai_dictation.config import get_user_env as _get_env
-        from tools.xai_dictation.config import load_prefs as _load_prefs
+        _ensure_config_on_path()
+        from config import get_user_env as _get_env
+        from config import load_prefs as _load_prefs
 
         load_prefs = _load_prefs
         get_user_env = _get_env
 
     if save_prefs is None or set_user_env is None:
-        from tools.xai_dictation.config import save_prefs as _save_prefs
-        from tools.xai_dictation.config import set_user_env as _set_env
+        _ensure_config_on_path()
+        from config import save_prefs as _save_prefs
+        from config import set_user_env as _set_env
 
         save_prefs = _save_prefs
         set_user_env = _set_env

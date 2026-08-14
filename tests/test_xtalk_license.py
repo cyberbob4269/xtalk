@@ -109,3 +109,15 @@ def test_save_license_rejects_invalid():
     kw = _bind(store)
     assert not lic.save_license("XTALK-bad-0000000000000000", **kw)
     assert not lic.is_licensed(**kw)
+
+
+def test_deps_resolves_config_without_import_error():
+    """_deps({}) must import config from tools/xai-dictation, not tools.xai_dictation."""
+    lic._CONFIG_ON_PATH = False
+    load_prefs, save_prefs, get_user_env, set_user_env = lic._deps({})
+    assert callable(load_prefs)
+    assert callable(save_prefs)
+    assert callable(get_user_env)
+    assert callable(set_user_env)
+    prefs = load_prefs()
+    assert isinstance(prefs, dict)
