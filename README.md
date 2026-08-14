@@ -1,6 +1,6 @@
 # xTalk — Talk to Your Computer
 
-Windows dictation bar powered by **xAI speech-to-text**. **Speech is included** — buyers can dictate immediately after install. Optional **bring-your-own-key (BYOK)** for power users who want direct xAI billing and live WebSocket streaming. Scottish accent profile; one-time Stripe purchase (Netwrx Solutions Limited).
+Windows dictation bar powered by **xAI speech-to-text**. **Speech is included** — buyers can dictate immediately after install. Optional **bring-your-own-key (BYOK)** for power users who want direct xAI billing and live WebSocket streaming. One-time Stripe purchase (Netwrx Solutions Limited).
 
 **Version:** 1.0.3 (2026-07-16 test / ship candidate)
 

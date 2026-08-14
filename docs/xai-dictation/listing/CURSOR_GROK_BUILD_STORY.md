@@ -3,7 +3,7 @@
 **Angle:** Maker story → product demo → buy.  
 **Why it works:** Curiosity (AI coding) + proof (mic→text) + clear CTA. Better converter than comedy-only.
 
-**Honesty:** Say *you* built it *using* Cursor + Grok 4.5 — not “official Cursor/xAI product.” BYOK. Not affiliated with xAI/SpaceX.
+**Honesty:** Say *you* built it *using* Cursor + Grok 4.5 — not “official Cursor/xAI product.” Speech included. Not affiliated with xAI/SpaceX.
 
 ---
 
@@ -17,7 +17,7 @@ Screen-record preferred for the demo half (real app). Optional Grok Imagine open
 |------|--------|-------------------|
 | 0–5 s | Cursor chat + code flying / agent panel | “I built a Windows app in about a day — with Grok 4.5 in Cursor.” |
 | 5–12 s | Quick montage: installer, floating mic bar appears | “It’s called xTalk. Talk to your computer.” |
-| 12–35 s | **Live demo:** focus Notepad (or Cursor), click mic, speak a sentence, text pastes | “Click the floating mic. Speak. Text lands where your cursor is. Bring your own xAI speech key — we never see it.” |
+| 12–35 s | **Live demo:** focus Notepad (or Cursor), click mic, speak a sentence, text pastes | “Click the floating mic. Speak. Text lands where your cursor is. Speech is included — no API key needed.” |
 | 35–45 s | Price + logo / Setup.exe icon | “One-time buy. On sale nine ninety-nine. Link in description.” |
 | 45–55 s | End card | “Talk to your computer. xTalk.” |
 
@@ -35,7 +35,7 @@ US $9.99: https://buy.stripe.com/8x26oHg5U5ZH4hAfdSbo402
 UK £9.99: https://buy.stripe.com/fZu9ATcTI87PbK26Hmbo401
 
 I built this floating Windows dictation bar in about a day using Grok 4.5 in Cursor.
-Click the mic → speak → text appears in the focused box. BYOK xAI Speech key (stays on your PC).
+Click the mic → speak → text appears in the focused box. Speech included — no API key needed.
 One-time buy. Not affiliated with xAI, SpaceX, or Cursor.
 Netwrx Solutions Limited · SmartScreen may say Unknown publisher until code-signed — More info → Run anyway.
 #Shorts #Cursor #Grok #xTalk #dictation #Windows
@@ -47,7 +47,7 @@ Netwrx Solutions Limited · SmartScreen may say Unknown publisher until code-sig
 Built a Windows dictation app in ~24h with Grok 4.5 on Cursor.
 
 xTalk = floating mic → text in any focused box.
-BYOK. One-time. On sale $9.99 / £9.99.
+Speech included. One-time. On sale $9.99 / £9.99.
 
 Demo: [YouTube Short URL]
 Buy: [US or UK link]

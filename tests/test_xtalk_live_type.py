@@ -1,4 +1,4 @@
-"""Tests for xTalk live typing + Scottish STT profile helpers."""
+"""Tests for xTalk live typing + STT profile helpers."""
 
 from __future__ import annotations
 
@@ -111,15 +111,16 @@ def test_stable_commit_waits_for_complete_word() -> None:
     assert stable_commit_text("Hi", locked=False) == ""
 
 
-def test_scottish_profile_slower_than_default() -> None:
-    assert normalize_profile("scottish") == "scottish"
-    assert live_commit_ms("scottish") > live_commit_ms("default")
-    assert endpointing_ms("scottish") > endpointing_ms("default")
-    assert smart_turn_threshold("scottish") is not None
-    assert "aye" in keyterms_for_profile("scottish")
+def test_shipping_profile_is_default() -> None:
+    assert normalize_profile("scottish") == "default"
+    assert live_commit_ms() == live_commit_ms("default")
+    assert endpointing_ms() == 400
+    assert smart_turn_threshold() is None
+    assert "xtalk" in keyterms_for_profile()
+    assert "aye" not in keyterms_for_profile()
 
 
-def test_build_stt_ws_url_includes_scottish_tuning() -> None:
+def test_build_stt_ws_url_includes_tuning() -> None:
     url = build_stt_ws_url(
         endpointing_ms=1200,
         keyterms=("aye", "wee"),

@@ -93,6 +93,10 @@ See [listing/GUMROAD_LISTING.md](listing/GUMROAD_LISTING.md).
 
 Never bake keys into the installer or commit them.
 
+## What stays in Skunk Foundry (desktop)
+
+Scottish accent mode, slower endpointing, and Scots keyterms stay in **Skunk Foundry on the desktop**. They are not part of the sold xTalk product.
+
 ## Related skills
 
 - `desktop-byok-onboarding` — optional BYOK wizard pattern

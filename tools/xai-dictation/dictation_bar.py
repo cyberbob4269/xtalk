@@ -32,13 +32,9 @@ from providers import get_provider  # noqa: E402
 from sounds import bleep_done, bleep_target_changed  # noqa: E402
 from live_type import plan_live_append, stable_commit_text  # noqa: E402
 from stt_profile import (  # noqa: E402
-    SMART_TURN_TIMEOUT_MS,
     endpointing_ms,
     keyterms_for_profile,
     live_commit_ms,
-    normalize_profile,
-    profile_label,
-    smart_turn_threshold,
 )
 from text_format import normalize_dictation_text, strip_punctuation  # noqa: E402
 from win_inject import (  # noqa: E402
@@ -154,8 +150,7 @@ class DictationApp:
         self._lbutton_was_down = False
         self._ignore_clicks_until = 0.0
         prefs = load_prefs()
-        self._accent_profile = normalize_profile(str(prefs.get("accent_profile") or "scottish"))
-        self._live_commit_ms = int(prefs.get("live_commit_ms") or live_commit_ms(self._accent_profile))
+        self._live_commit_ms = int(prefs.get("live_commit_ms") or live_commit_ms())
         # Default OFF (classic paste-at-end) — matches first-version reliability.
         self._live_typing = bool(prefs.get("live_typing", False))
 
@@ -227,7 +222,7 @@ class DictationApp:
                 log.exception("feed_pcm16 failed")
 
     def _on_stream_partial(self, text: str, locked: bool) -> None:
-        # Hold-back buffer: wait for stable text (helps Scottish accent rewrites).
+        # Hold-back buffer: wait for stable text (fewer interim rewrites).
         core = strip_punctuation(text)
 
         def apply() -> None:
@@ -377,11 +372,6 @@ class DictationApp:
             label=("✓ Live typing into box" if live_on else "Live typing into box"),
             command=self._toggle_live_typing,
         )
-        scottish_on = normalize_profile(self._accent_profile) == "scottish"
-        menu.add_command(
-            label=("✓ Scottish accent mode" if scottish_on else "Scottish accent mode"),
-            command=self._toggle_scottish_mode,
-        )
         menu.add_separator()
         menu.add_command(label="Open log", command=self._open_log)
         menu.add_command(label="Hide to tray", command=self._hide_to_tray)
@@ -389,9 +379,9 @@ class DictationApp:
             label="Show tip",
             command=lambda: self._show_status(
                 (
-                    f"Live ON — types locked xAI finals only ({profile_label(self._accent_profile)})"
+                    "Live ON — types locked xAI finals only"
                     if self._live_typing
-                    else f"Live OFF — classic paste at end ({profile_label(self._accent_profile)})"
+                    else "Live OFF — classic paste at end"
                 )
             ),
         )
@@ -419,19 +409,6 @@ class DictationApp:
                 seconds=4.0,
             )
 
-    def _toggle_scottish_mode(self) -> None:
-        prefs = load_prefs()
-        now = normalize_profile(self._accent_profile)
-        nxt = "default" if now == "scottish" else "scottish"
-        prefs["accent_profile"] = nxt
-        prefs["live_commit_ms"] = live_commit_ms(nxt)
-        save_prefs(prefs)
-        self._accent_profile = nxt
-        self._live_commit_ms = live_commit_ms(nxt)
-        self._show_status(
-            f"{profile_label(nxt)} on — slower live typing for better accuracy",
-            seconds=3.0,
-        )
     def _open_speech_settings(self) -> None:
         from setup_wizard import run_setup_wizard
 
@@ -560,10 +537,9 @@ class DictationApp:
         self._ignore_clicks_until = time.monotonic() + 0.55
         self._stream_session = None
         log.info(
-            "Recording start. target root=%s focus=%s accent=%s live_typing=%s",
+            "Recording start. target root=%s focus=%s live_typing=%s",
             self._target.root,
             self._target.focus,
-            self._accent_profile,
             self._live_typing,
         )
 
@@ -580,19 +556,16 @@ class DictationApp:
                     log.info("No BYOK key — live stream skipped; file STT via included speech at end")
                 else:
                     StreamingSTTSession = _import_stream_stt()
-                    profile = self._accent_profile
                     session = StreamingSTTSession(
                         api_key,
                         on_partial=self._on_stream_partial,
                         language="en",
-                        endpointing_ms=endpointing_ms(profile),
-                        keyterms=keyterms_for_profile(profile),
-                        smart_turn=smart_turn_threshold(profile),
-                        smart_turn_timeout_ms=SMART_TURN_TIMEOUT_MS if smart_turn_threshold(profile) else None,
+                        endpointing_ms=endpointing_ms(),
+                        keyterms=keyterms_for_profile(),
                     )
                     session.start()
                     self._stream_session = session
-                    log.info("Streaming STT ready profile=%s (finals-only live type)", profile)
+                    log.info("Streaming STT ready (finals-only live type)")
             except Exception as exc:
                 log.exception("Streaming STT unavailable — will fall back to file STT after stop")
                 self._stream_session = None
@@ -610,16 +583,15 @@ class DictationApp:
         # Clear any leftover bar preview from a prior build.
         self._ui.set_preview("")
         bleep_target_changed()  # start cue
-        label = profile_label(self._accent_profile)
         if self._live_typing:
             self._show_status(
-                f"Live ON ({label}) — waits for locked xAI text, then click the box when done",
+                "Live ON — waits for locked xAI text, then click the box when done",
                 seconds=3.5,
                 below_gap=120,
             )
         else:
             self._show_status(
-                f"Classic ({label}) — speak, then click the box; text pastes once at the end",
+                "Classic — speak, then click the box; text pastes once at the end",
                 seconds=3.5,
                 below_gap=120,
             )
@@ -805,7 +777,7 @@ class DictationApp:
                             wav_path,
                             formatted=False,
                             language="en",
-                            keyterms=keyterms_for_profile(self._accent_profile),
+                                keyterms=keyterms_for_profile(),
                         )
                         log.info("File STT ok: %r", file_text[:200] if file_text else "")
                 except Exception as exc:

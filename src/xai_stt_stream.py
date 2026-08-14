@@ -31,9 +31,6 @@ def build_stt_ws_url(
 ) -> str:
     """
     Build the streaming STT WebSocket URL (pure function — unit-tested).
-
-    Scottish / careful pacing uses longer endpointing + Smart Turn so mid-sentence
-    pauses do not cut the utterance early.
     """
     params: list[tuple[str, str]] = [
         ("sample_rate", str(sample_rate)),

@@ -6,7 +6,7 @@
 **Buy US $9.99:** https://buy.stripe.com/8x26oHg5U5ZH4hAfdSbo402  
 **Buyer installer:** https://github.com/cyberbob4269/xtalk/releases/download/v1.0.3/xTalk-Setup.exe
 
-Honest pitch: floating Windows dictation · BYOK xAI key · one-time pay · not affiliated with xAI/SpaceX.
+Honest pitch: floating Windows dictation · speech included · one-time pay · not affiliated with xAI/SpaceX.
 
 **Skills (agents):** `xtalk-ads-social` · `xtalk-stripe-sales`  
 **Ad queue:** `data/social/xtalk-ads/POSTING_QUEUE.md`
@@ -20,7 +20,7 @@ Honest pitch: floating Windows dictation · BYOK xAI key · one-time pay · not 
 | 1 | **YouTube Short** (demo already rendered) | Search + browse; demo is the product | Medium |
 | 2 | **X / Twitter** (@LSST_LAB or personal) | Fast feedback; link in post | Low |
 | 3 | **Accessibility / disability Twitter + forums** | Dictation = real need | Medium |
-| 4 | **Indie Hackers / micro-SaaS threads** | Buyers expect BYOK tools | Low |
+| 4 | **Indie Hackers / micro-SaaS threads** | Buyers expect a working install, not homework | Low |
 | 5 | **Reddit (value-first, not spam)** | High reach if honest | Medium |
 | 6 | **Discord / Slack communities** | Warm audiences | Medium |
 | 7 | **Product Hunt** | After 1–2 happy buyers + FAQ | Later |
@@ -55,11 +55,11 @@ Do **not** buy fake reviews or spam Discord “promo” channels. Platforms ban 
 
 | Place | How to show up |
 |-------|----------------|
-| r/Accessibility | “I built a floating dictation bar for Windows for people who type less — BYOK, no subscription. Feedback?” |
-| r/speechtech / r/LocalLLaMA-adjacent | Only if framing is BYOK tooling, not “AI hype” |
+| r/Accessibility | “I built a floating dictation bar for Windows for people who type less — speech included, no subscription. Feedback?” |
+| r/speechtech / r/LocalLLaMA-adjacent | Only if framing is a real Windows tool, not “AI hype” |
 | r/Windows11 | Demo GIF + “one-time £9.99 launch” — follow self-promo rules |
 | r/SideProject / r/indiehackers | Launch story: PyInstaller + Stripe fulfillment lessons |
-| Indie Hackers “Milestone” | “Shipped Windows dictation BYOK — looking for 10 paying users” |
+| Indie Hackers “Milestone” | “Shipped Windows dictation with included speech — looking for 10 paying users” |
 | Discord: indie hacker / maker servers | Share in `#shipping` / `#feedback`, not `#ads` |
 | X lists: accessibility advocates, Windows power users | Reply helpfully; link only when asked or in one launch thread |
 | Hacker News “Show HN” | Only with technical write-up (Inno + Stripe webhook), not a naked link |
@@ -82,7 +82,7 @@ Do **not** buy fake reviews or spam Discord “promo” channels. Platforms ban 
 Talk to your computer.
 
 xTalk = floating Windows mic → text lands in any focused box.
-Bring your own xAI key. One-time buy. We never see the key.
+Speech included — no API key needed. One-time buy.
 
 Launch: £9.99
 https://buy.stripe.com/fZu9ATcTI87PbK26Hmbo401
@@ -91,7 +91,7 @@ https://buy.stripe.com/fZu9ATcTI87PbK26Hmbo401
 **Reddit / IH (soft):**
 ```
 Built a small Windows app: click a floating mic, speak, text pastes where your cursor is.
-It’s BYOK (your xAI Speech key stays in Windows User env). One-time Stripe checkout.
+Speech is included (optional own xAI key in settings). One-time Stripe checkout.
 Looking for harsh feedback from people who dictate a lot — happy to answer install/SmartScreen questions.
 Launch link in comments if allowed.
 ```
@@ -120,6 +120,6 @@ For local webhook dev, `xtalk_fulfillment_stack.ps1` can run the server plus `st
 
 ## Ethics (non-negotiable)
 
-- No “free AI included” — speech is billed by xAI to the buyer  
+- Speech is included with the app; optional BYOK bills xAI on the buyer’s own account  
 - No SpaceX / xAI affiliation claims  
 - No fake scarcity beyond real launch week

@@ -47,8 +47,7 @@ def load_prefs() -> dict:
             "language": "en",
             "provider": "xai",
             "timeout_sec": 50,
-            "accent_profile": "scottish",
-            "live_commit_ms": 600,
+            "live_commit_ms": 350,
             # False = classic: record → STT → paste once at end (no live typing).
             # True = live: type only locked xAI finals (is_final / speech_final).
             "live_typing": False,
