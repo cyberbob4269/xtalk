@@ -9,7 +9,7 @@ Standalone Windows dictation bar. Buyers pay for the app; **speech is included**
 | Store title | **Talk to Your Computer** |
 | Brand | **xTalk** |
 | App | Floating always-on-top mic → STT → paste into focused text box |
-| Speech (default) | Hosted STT proxy (`https://stt.netwrxsolutions.com`) — no buyer key |
+| Speech (default) | Hosted STT proxy (`https://xtalk-stt-proxy.scott-2e7.workers.dev`) — no buyer key |
 | Speech (optional) | BYOK → Windows **User** env `XAI_API_KEY` → direct `api.x.ai` |
 | Prefs | `%LocalAppData%\xTalk\prefs.json` (no secrets) |
 | Binary | `xtalk.exe` |

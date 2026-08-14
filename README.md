@@ -37,7 +37,7 @@ First launch opens the dictation bar directly — no API key required. Gear → 
 
 ## Hosted STT proxy
 
-When no `XAI_API_KEY` is set in Windows User env, file STT uses the hosted proxy (`https://stt.netwrxsolutions.com` by default). Deploy the Worker from `workers/stt-proxy/` — see its README. **Never** commit `XAI_API_KEY` to this repo or bake it into the client.
+When no `XAI_API_KEY` is set in Windows User env, file STT uses the hosted proxy (`https://xtalk-stt-proxy.scott-2e7.workers.dev` by default). Deploy the Worker from `workers/stt-proxy/` — see its README. **Never** commit `XAI_API_KEY` to this repo or bake it into the client.
 
 Override proxy URL (dev/staging): Windows User env `XTALK_STT_PROXY_URL`.
 

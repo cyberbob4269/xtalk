@@ -12,7 +12,7 @@ LEGACY_APP_NAME = "xAI-Dictation"
 PROVIDER_ENV = "DICTATION_PROVIDER"
 PREFS_NAME = "prefs.json"
 STT_PROXY_URL_ENV = "XTALK_STT_PROXY_URL"
-DEFAULT_STT_PROXY_BASE = "https://stt.netwrxsolutions.com"
+DEFAULT_STT_PROXY_BASE = "https://xtalk-stt-proxy.scott-2e7.workers.dev"
 
 
 def resolve_config_dir() -> Path:

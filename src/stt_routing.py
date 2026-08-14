@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 XAI_STT_URL = "https://api.x.ai/v1/stt"
-DEFAULT_STT_PROXY_BASE = "https://stt.netwrxsolutions.com"
+DEFAULT_STT_PROXY_BASE = "https://xtalk-stt-proxy.scott-2e7.workers.dev"
 PROXY_URL_ENV = "XTALK_STT_PROXY_URL"
 
 
