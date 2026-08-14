@@ -11,19 +11,34 @@ import pytest
 from src import xai_stt
 
 
-def test_transcribe_requires_key(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+def test_transcribe_uses_hosted_proxy_without_key(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     wav = tmp_path / "a.wav"
     wav.write_bytes(b"RIFF" + b"\x00" * 40)
     monkeypatch.setattr(xai_stt, "_load_dotenv_once", lambda: None)
-    with patch.object(xai_stt, "_resolve_xai_api_key", return_value=""):
-        with pytest.raises(RuntimeError, match="XAI_API_KEY"):
-            xai_stt.transcribe_xai_stt(wav)
+
+    mock_resp = MagicMock()
+    mock_resp.read.return_value = json.dumps({"text": "Hello from proxy."}).encode()
+    mock_resp.__enter__ = lambda s: s
+    mock_resp.__exit__ = MagicMock(return_value=False)
+
+    with patch("src.xai_stt.resolve_stt_post", return_value=("https://stt.example.com/v1/stt", {})):
+        with patch("urllib.request.urlopen", return_value=mock_resp) as urlopen:
+            text = xai_stt.transcribe_xai_stt(wav)
+
+    assert text == "Hello from proxy."
+    req = urlopen.call_args[0][0]
+    assert req.full_url == "https://stt.example.com/v1/stt"
+    assert "Authorization" not in req.headers
 
 
 def test_transcribe_empty_file(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     wav = tmp_path / "empty.wav"
     wav.write_bytes(b"")
-    monkeypatch.setattr(xai_stt, "_resolve_xai_api_key", lambda: "xai-test")
+    monkeypatch.setattr(
+        xai_stt,
+        "resolve_stt_post",
+        lambda **_: (xai_stt.XAI_STT_URL, {"Authorization": "Bearer xai-test"}),
+    )
     with pytest.raises(ValueError, match="empty"):
         xai_stt.transcribe_xai_stt(wav)
 
@@ -31,7 +46,11 @@ def test_transcribe_empty_file(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) 
 def test_transcribe_success(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     wav = tmp_path / "speech.wav"
     wav.write_bytes(b"RIFF" + b"\x00" * 100)
-    monkeypatch.setattr(xai_stt, "_resolve_xai_api_key", lambda: "xai-test-key")
+    monkeypatch.setattr(
+        xai_stt,
+        "resolve_stt_post",
+        lambda **_: (xai_stt.XAI_STT_URL, {"Authorization": "Bearer xai-test-key"}),
+    )
 
     mock_resp = MagicMock()
     mock_resp.read.return_value = json.dumps({"text": "Hello world."}).encode()
@@ -58,7 +77,11 @@ def test_transcribe_http_401(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) ->
 
     wav = tmp_path / "speech.wav"
     wav.write_bytes(b"data")
-    monkeypatch.setattr(xai_stt, "_resolve_xai_api_key", lambda: "bad")
+    monkeypatch.setattr(
+        xai_stt,
+        "resolve_stt_post",
+        lambda **_: (xai_stt.XAI_STT_URL, {"Authorization": "Bearer bad"}),
+    )
 
     err = urllib.error.HTTPError(
         xai_stt.XAI_STT_URL, 401, "Unauthorized", hdrs=None, fp=MagicMock(read=lambda: b"{}")

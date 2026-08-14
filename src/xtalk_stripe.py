@@ -389,8 +389,8 @@ def send_fulfillment_email(*, to_email: str, download_url: str, session_id: str)
     body = (
         "Thanks for buying xTalk (Talk to Your Computer).\n\n"
         f"Download the Windows installer here (link expires in 7 days):\n{download_url}\n\n"
-        "Install, open xTalk, paste your own xAI API key in the setup wizard.\n"
-        "We never see your key — speech is billed on your xAI account.\n\n"
+        "Install and open xTalk — speech is included, no API key needed.\n"
+        "Optional: Gear → Speech settings → paste your own xAI key for direct billing.\n\n"
         "Support: reply to this email.\n"
         "Netwrx Solutions Limited — not affiliated with xAI or SpaceX.\n\n"
         f"Order ref: {session_id}\n"

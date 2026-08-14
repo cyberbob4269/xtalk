@@ -11,21 +11,21 @@ Talk to your computer.
 ### What you get
 
 - Always-on-top mic control (Win+H-style workflow)
-- Speech-to-text via **your own xAI API key** (bring your own key)
-- Keys stay on **your PC** as Windows User environment variables — we never receive or store them
+- **Speech included** — works immediately after install, no API key required
+- Optional **bring your own xAI API key** for direct billing and live streaming (advanced)
+- BYOK keys stay on **your PC** in Windows User environment variables — we never receive them
 - Optional start with Windows
 - Simple install to your user folder (no admin required)
 
 ### Who it’s for
 
-Writers, developers, and anyone who thinks faster than they type. Especially useful if you already use xAI and want voice straight into the app you’re working in.
+Writers, developers, and anyone who thinks faster than they type.
 
 ### Requirements
 
 - Windows 10 or 11  
 - Microphone  
-- An xAI account and Speech-to-Text API key from [console.x.ai](https://console.x.ai)  
-- Speech usage is billed by **xAI on your account**, not included in the app price  
+- Internet connection for speech-to-text  
 
 ### Pricing
 
@@ -33,7 +33,7 @@ One-time purchase of the Windows app. Suggested retail: **£14.99**.
 
 ### Privacy
 
-xTalk does not upload your API key to our servers. Setup validates the key with xAI from your machine, then saves it locally in User environment variables. Prefs (provider choice, start-with-Windows) live in AppData with **no secrets**.
+xTalk does not upload BYOK API keys to our servers. Optional key validation runs from your machine to xAI. Prefs (provider choice, start-with-Windows) live in AppData with **no secrets**.
 
 ### Honest notes
 
@@ -44,9 +44,9 @@ xTalk does not upload your API key to our servers. Setup validates the key with 
 ### Tagline options
 
 1. Talk to your computer.  
-2. Your voice. Any text box. Your xAI key.  
+2. Your voice. Any text box. Speech included.  
 3. Not a chatbot — text lands where the cursor is.
 
 ---
 
-*Word count (body below the title, excluding this footer): ~280.*
+*Word count (body below the title, excluding this footer): ~260.*

@@ -31,7 +31,7 @@ PROVIDERS: dict[str, Provider] = {
         env_var="XAI_API_KEY",
         console_url="https://console.x.ai",
         enabled=True,
-        help_blurb="Create an API key at console.x.ai → API Keys, then paste it below.",
+        help_blurb="Optional: create an API key at console.x.ai → API Keys for direct billing and live streaming.",
     ),
     "elevenlabs": Provider(
         id="elevenlabs",

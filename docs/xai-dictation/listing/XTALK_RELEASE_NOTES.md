@@ -7,6 +7,12 @@ Public release tag is `v1.0.3` on `cyberbob4269/xtalk`. Point Stripe / thanks pa
 
 Source backup: https://github.com/cyberbob4269/xtalk
 
+## 1.0.4 — ship candidate (included speech)
+
+- **Speech included** — first launch no longer blocks on an API key
+- Hosted STT proxy for buyers without `XAI_API_KEY`; optional BYOK still uses `api.x.ai`
+- Scottish accent mode **removed** from this product (stays in Skunk Foundry on desktop)
+
 ## 1.0.3 — 2026-07-16 (test / ship candidate)
 
 User confirmed working (2026-07-16). Saved for restart.

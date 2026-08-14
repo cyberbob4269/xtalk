@@ -32,13 +32,9 @@ from providers import get_provider  # noqa: E402
 from sounds import bleep_done, bleep_target_changed  # noqa: E402
 from live_type import plan_live_append, stable_commit_text  # noqa: E402
 from stt_profile import (  # noqa: E402
-    SMART_TURN_TIMEOUT_MS,
     endpointing_ms,
     keyterms_for_profile,
     live_commit_ms,
-    normalize_profile,
-    profile_label,
-    smart_turn_threshold,
 )
 from text_format import normalize_dictation_text, strip_punctuation  # noqa: E402
 from win_inject import (  # noqa: E402
@@ -154,8 +150,7 @@ class DictationApp:
         self._lbutton_was_down = False
         self._ignore_clicks_until = 0.0
         prefs = load_prefs()
-        self._accent_profile = normalize_profile(str(prefs.get("accent_profile") or "scottish"))
-        self._live_commit_ms = int(prefs.get("live_commit_ms") or live_commit_ms(self._accent_profile))
+        self._live_commit_ms = int(prefs.get("live_commit_ms") or live_commit_ms())
         # Default OFF (classic paste-at-end) — matches first-version reliability.
         self._live_typing = bool(prefs.get("live_typing", False))
 
@@ -227,7 +222,7 @@ class DictationApp:
                 log.exception("feed_pcm16 failed")
 
     def _on_stream_partial(self, text: str, locked: bool) -> None:
-        # Hold-back buffer: wait for stable text (helps Scottish accent rewrites).
+        # Hold-back buffer: wait for stable text (fewer interim rewrites).
         core = strip_punctuation(text)
 
         def apply() -> None:
@@ -365,7 +360,7 @@ class DictationApp:
 
     def _on_settings(self) -> None:
         menu = tk.Menu(self.root, tearoff=0, bg="#161822", fg="#e8e8f0", activebackground="#00b4ff")
-        menu.add_command(label="Change API key…", command=self._change_api_key)
+        menu.add_command(label="Speech settings…", command=self._open_speech_settings)
         prefs = load_prefs()
         start_on = bool(prefs.get("start_with_windows", True))
         menu.add_command(
@@ -377,11 +372,6 @@ class DictationApp:
             label=("✓ Live typing into box" if live_on else "Live typing into box"),
             command=self._toggle_live_typing,
         )
-        scottish_on = normalize_profile(self._accent_profile) == "scottish"
-        menu.add_command(
-            label=("✓ Scottish accent mode" if scottish_on else "Scottish accent mode"),
-            command=self._toggle_scottish_mode,
-        )
         menu.add_separator()
         menu.add_command(label="Open log", command=self._open_log)
         menu.add_command(label="Hide to tray", command=self._hide_to_tray)
@@ -389,9 +379,9 @@ class DictationApp:
             label="Show tip",
             command=lambda: self._show_status(
                 (
-                    f"Live ON — types locked xAI finals only ({profile_label(self._accent_profile)})"
+                    "Live ON — types locked xAI finals only"
                     if self._live_typing
-                    else f"Live OFF — classic paste at end ({profile_label(self._accent_profile)})"
+                    else "Live OFF — classic paste at end"
                 )
             ),
         )
@@ -419,27 +409,14 @@ class DictationApp:
                 seconds=4.0,
             )
 
-    def _toggle_scottish_mode(self) -> None:
-        prefs = load_prefs()
-        now = normalize_profile(self._accent_profile)
-        nxt = "default" if now == "scottish" else "scottish"
-        prefs["accent_profile"] = nxt
-        prefs["live_commit_ms"] = live_commit_ms(nxt)
-        save_prefs(prefs)
-        self._accent_profile = nxt
-        self._live_commit_ms = live_commit_ms(nxt)
-        self._show_status(
-            f"{profile_label(nxt)} on — slower live typing for better accuracy",
-            seconds=3.0,
-        )
-    def _change_api_key(self) -> None:
+    def _open_speech_settings(self) -> None:
         from setup_wizard import run_setup_wizard
 
         ok = run_setup_wizard(parent=self.root, force=True)
         if ok:
-            self._show_status("API key updated", seconds=2.5)
+            self._show_status("Speech settings updated", seconds=2.5)
         else:
-            self._show_status("Key setup cancelled", seconds=2.0)
+            self._show_status("Speech settings unchanged", seconds=2.0)
 
     def _toggle_startup(self) -> None:
         prefs = load_prefs()
@@ -560,14 +537,13 @@ class DictationApp:
         self._ignore_clicks_until = time.monotonic() + 0.55
         self._stream_session = None
         log.info(
-            "Recording start. target root=%s focus=%s accent=%s live_typing=%s",
+            "Recording start. target root=%s focus=%s live_typing=%s",
             self._target.root,
             self._target.focus,
-            self._accent_profile,
             self._live_typing,
         )
 
-        # Live ON: open streaming STT (type only locked finals).
+        # Live ON: open streaming STT when BYOK key present (direct xAI WebSocket).
         # Live OFF (classic): record WAV only → file STT → paste once at end.
         if self._live_typing:
             try:
@@ -577,39 +553,23 @@ class DictationApp:
                     raise RuntimeError(f"{provider.label} is not available yet.")
                 api_key = resolve_api_key_for_provider(pid, env_var=provider.env_var)
                 if not api_key:
-                    raise RuntimeError("No API key configured. Open gear → Change API key…")
-                StreamingSTTSession = _import_stream_stt()
-                profile = self._accent_profile
-                session = StreamingSTTSession(
-                    api_key,
-                    on_partial=self._on_stream_partial,
-                    language="en",
-                    endpointing_ms=endpointing_ms(profile),
-                    keyterms=keyterms_for_profile(profile),
-                    smart_turn=smart_turn_threshold(profile),
-                    smart_turn_timeout_ms=SMART_TURN_TIMEOUT_MS if smart_turn_threshold(profile) else None,
-                )
-                session.start()
-                self._stream_session = session
-                log.info("Streaming STT ready profile=%s (finals-only live type)", profile)
+                    log.info("No BYOK key — live stream skipped; file STT via included speech at end")
+                else:
+                    StreamingSTTSession = _import_stream_stt()
+                    session = StreamingSTTSession(
+                        api_key,
+                        on_partial=self._on_stream_partial,
+                        language="en",
+                        endpointing_ms=endpointing_ms(),
+                        keyterms=keyterms_for_profile(),
+                    )
+                    session.start()
+                    self._stream_session = session
+                    log.info("Streaming STT ready (finals-only live type)")
             except Exception as exc:
                 log.exception("Streaming STT unavailable — will fall back to file STT after stop")
                 self._stream_session = None
                 self._show_status(f"Live stream off ({exc}); will paste at end…", seconds=2.5)
-        else:
-            # Still require a key so finish can file-STT.
-            try:
-                pid = get_active_provider_id()
-                provider = get_provider(pid)
-                if not provider.enabled or provider.id != "xai":
-                    raise RuntimeError(f"{provider.label} is not available yet.")
-                api_key = resolve_api_key_for_provider(pid, env_var=provider.env_var)
-                if not api_key:
-                    raise RuntimeError("No API key configured. Open gear → Change API key…")
-            except Exception as exc:
-                self._show_status(f"STT not ready: {exc}", error=True)
-                self._ui.set_state("error")
-                return
 
         try:
             self._recorder.start()
@@ -623,16 +583,15 @@ class DictationApp:
         # Clear any leftover bar preview from a prior build.
         self._ui.set_preview("")
         bleep_target_changed()  # start cue
-        label = profile_label(self._accent_profile)
         if self._live_typing:
             self._show_status(
-                f"Live ON ({label}) — waits for locked xAI text, then click the box when done",
+                "Live ON — waits for locked xAI text, then click the box when done",
                 seconds=3.5,
                 below_gap=120,
             )
         else:
             self._show_status(
-                f"Classic ({label}) — speak, then click the box; text pastes once at the end",
+                "Classic — speak, then click the box; text pastes once at the end",
                 seconds=3.5,
                 below_gap=120,
             )
@@ -807,23 +766,20 @@ class DictationApp:
                 finally:
                     self._stream_session = None
 
-            # Only run file STT when live typing did not already fill the box.
+            # File STT works with BYOK or included hosted speech (no key required).
             if wav_path is not None and len((self._typed_session or "").strip()) < 8:
                 try:
                     pid = get_active_provider_id()
                     provider = get_provider(pid)
                     if provider.enabled and provider.id == "xai":
-                        api_key = resolve_api_key_for_provider(pid, env_var=provider.env_var)
-                        if api_key:
-                            transcribe = _import_stt()
-                            file_text = transcribe(
-                                wav_path,
-                                api_key=api_key,
-                                formatted=False,
-                                language="en",
-                                keyterms=keyterms_for_profile(self._accent_profile),
-                            )
-                            log.info("File STT ok: %r", file_text[:200] if file_text else "")
+                        transcribe = _import_stt()
+                        file_text = transcribe(
+                            wav_path,
+                            formatted=False,
+                            language="en",
+                                keyterms=keyterms_for_profile(),
+                        )
+                        log.info("File STT ok: %r", file_text[:200] if file_text else "")
                 except Exception as exc:
                     log.exception("File STT failed")
                     if not text.strip():
@@ -1035,24 +991,6 @@ def main() -> None:
     if not _ensure_single_instance():
         raise SystemExit(0)
 
-
-    # First-run / missing key → glossy BYOK wizard (User env), then bar.
-    if not resolve_api_key_for_provider():
-        from setup_wizard import run_setup_wizard
-
-        log.info("No API key — launching setup wizard")
-        if not run_setup_wizard(force=True):
-            import ctypes
-
-            ctypes.windll.user32.MessageBoxW(
-                0,
-                "Setup was cancelled.\n\n"
-                "xTalk needs your xAI API key to work.\n"
-                "Start xTalk again and paste a key from console.x.ai",
-                "xTalk",
-                0x00000030,
-            )
-            raise SystemExit("Setup cancelled — no API key configured.")
 
     log.info("Launching dictation bar (provider=%s)", get_active_provider_id())
     DictationApp().run()

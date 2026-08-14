@@ -8,7 +8,7 @@ Dashboard keys: https://dashboard.stripe.com/acct_1OFMQeDHa6mDnQGT/apikeys
 | Field | Value |
 |-------|--------|
 | Product ID | `prod_Us6KBSKGSEFRWZ` |
-| Name | xTalk — Windows dictation · bring your own xAI key |
+| Name | xTalk — Windows dictation · speech included |
 | Price (full) | `price_1TsM8HDHa6mDnQGTwBpLBaH3` — **£14.99** |
 | Price (launch) | `price_1TsMoZDHa6mDnQGTg3muhGTL` — **£9.99** |
 | Payment Link (full) | `plink_1TsMEIDHa6mDnQGTfnIGps3i` |

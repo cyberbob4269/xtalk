@@ -7,7 +7,7 @@ from pathlib import Path
 
 SPEC_DIR = Path(SPECPATH).resolve()
 TOOL = SPEC_DIR.parent
-ROOT = TOOL.parents[1]  # vera-home
+ROOT = TOOL.parents[1]  # repo root (xtalk)
 
 block_cipher = None
 
@@ -19,7 +19,7 @@ hiddenimports = [
     "src.xai_stt",
     "src.xai_stt_stream",
     "src.xai_tts",
-    "src.paths",
+    "src.stt_routing",
     "PIL._tkinter_finder",
     "pystray._win32",
     "websockets",

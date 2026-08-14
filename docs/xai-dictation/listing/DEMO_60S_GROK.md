@@ -16,7 +16,7 @@ Grok Imagine video is **max 15 seconds per clip**. This storyboard is four **15s
 | 0–15s | Cold open: dark desk, floating mic bar, title **Talk to your computer.** |
 | 15–30s | Click mic → speak → text appears in Notepad |
 | 30–45s | Same in Cursor / browser — any focused box |
-| 45–60s | BYOK wizard flash → price £14.99 / launch £9.99 → Buy |
+| 45–60s | Install → speak (no key) → price £14.99 / launch £9.99 → Buy |
 
 ## Clip prompts (paste into `xai_imagine.py video --youtube --duration 15`)
 
@@ -48,12 +48,12 @@ activates and fresh text pastes at the caret. Fast premium SaaS ad pacing, photo
 no third-party logos, no letterboxing.
 ```
 
-### Clip D — BYOK + buy (`xtalk-demo-d-buy`)
+### Clip D — buy (`xtalk-demo-d-buy`)
 
 ```
-Cinematic vertical end card, 9:16 fullscreen, no letterboxing. Glossy black setup wizard window:
-Bring your own xAI API key. Then end frame: xTalk · Talk to your computer · £14.99 one-time,
-launch £9.99 with code XTALKLAUNCH. Clean typography, dark premium tech look, soft particle glow,
+Cinematic vertical end card, 9:16 fullscreen, no letterboxing. Glossy black product frame:
+Speech included. No API key needed. Then end frame: xTalk · Talk to your computer · £14.99 one-time,
+launch £9.99. Clean typography, dark premium tech look, soft particle glow,
 no SpaceX branding, no fake store badges.
 ```
 
@@ -80,7 +80,7 @@ ffmpeg -y -f concat -safe 0 -i data/social/xai-imagine/xtalk-demo-concat.txt `
 ## YouTube Short description (paste)
 
 ```
-Talk to your computer. xTalk — floating Windows dictation. Bring your own xAI key.
+Talk to your computer. xTalk — floating Windows dictation. Speech included — no API key needed.
 £14.99 · launch week £9.99
 https://buy.stripe.com/fZu9ATcTI87PbK26Hmbo401
 
